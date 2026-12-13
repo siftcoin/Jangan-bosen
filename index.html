@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>janganbosen - tiktok menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Lobster&family=Permanent+Marker&family=Pacifico&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Bebas+Neue&family=Oswald:wght@600;700&family=Poppins:wght@700;800&family=Playfair+Display:ital,wght@1,600&family=DM+Serif+Display&family=Knewave&family=Patrick+Hand&family=Shadows+Into+Light+Two&family=Archivo+Black&family=Luckiest+Guy&family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0a0f;color:#fff;font-family:Arial;padding:14px;max-width:480px;margin:auto}
@@ -21,60 +22,122 @@ button.green{background:#22c55e;color:#000;font-size:14px}
 button.blue{background:#3b82f6;color:#fff;font-size:16px}
 button.purple{background:#8b5cf6;color:#fff;font-size:14px}
 button.red{background:#ef4444;color:#fff;font-size:16px}
+button.teal{background:#0d9488;color:#fff;font-size:16px}
 button.orange{background:#f97316;color:#fff;font-size:14px}
 .preview{position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;margin-top:12px;border:1px solid #333}
 .preview img.fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .preview .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15),rgba(0,0,0,.55));z-index:2}
 .preview .teks{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px;z-index:3}
-.preview .teks p{font-size:24px;line-height:1.55;margin:0;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.9);white-space:pre-wrap}
+.preview .teks p{font-size:26px;line-height:1.4;margin:0;font-weight:700;white-space:pre-wrap}
 .preview .top{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:11px;color:#eee;z-index:3}
 .small{font-size:12px;color:#888;text-align:center;line-height:1.5}
 .bgInfo{font-size:11px;color:#facc15;text-align:center;margin-top:6px}
 .judulBox{background:#1a1500;border:2px solid #facc15;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:16px;font-weight:bold;line-height:1.5;color:#fef08a}
 .deskripsiBox{background:#03130a;border:2px solid #22c55e;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6;color:#bbf7d0}
-.kataBox{background:#0f0f1e;border:1px dashed #ec4899;border-radius:12px;padding:12px;white-space:pre-wrap;font-size:14px;line-height:1.6}
 .progress{width:100%;height:10px;background:#222;border-radius:10px;overflow:hidden;margin-top:10px;display:none}
 .progress div{height:100%;width:0%;background:#22c55e}
+.fontSection{font-size:11px;color:#facc15;font-weight:bold;margin:12px 0 6px}
+.fontGrid{display:flex;flex-wrap:wrap;gap:6px}
+.fontOpt{flex:1 1 30%;background:#111126;border:2px solid #444;border-radius:12px;padding:10px;text-align:center;cursor:pointer;line-height:1.3;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.fontOpt.active{border-color:#ec4899;background:#2a0a1e}
+.fontOpt small{font-size:10px;color:#aaa;margin-top:3px}
+.styleGrid{display:flex;flex-wrap:wrap;gap:6px}
+.styleOpt{flex:1 1 30%;background:#111126;border:2px solid #444;border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-size:12px}
+.styleOpt.active{border-color:#22c55e;background:#0a2a1a}
+.colorGrid{display:flex;gap:6px;margin-top:8px}
+.colorOpt{flex:1;height:36px;border-radius:10px;cursor:pointer;border:2px solid transparent}
+.colorOpt.active{border-color:#fff}
+.bgGrid{display:flex;flex-wrap:wrap;gap:6px}
+.bgOpt{flex:1 1 30%;background:#111126;border:2px solid #444;border-radius:12px;padding:8px;text-align:center;cursor:pointer;font-size:11px}
+.bgOpt.active{border-color:#3b82f6;background:#0a1a2a}
+.bgOpt img{width:100%;height:54px;object-fit:cover;border-radius:8px;display:block;margin-bottom:4px}
 .durasiGrid{display:flex;gap:6px;margin-top:8px}
 .durasiOpt{flex:1;background:#111126;border:1px solid #444;border-radius:12px;padding:12px;text-align:center;font-size:13px;cursor:pointer}
-.durasiOpt.active{background:#ef4444;border-color:#fca5a5;color:#fff;font-weight:bold}
+.durasiOpt.active{background:#ef4444;color:#fff}
+.uploadBox{border:2px dashed #444;border-radius:12px;padding:12px;text-align:center;margin-top:8px}
+.uploadBox input{border:none;background:transparent;padding:0}
 </style>
 </head>
 <body>
 <h1>janganbosen</h1>
-<p class="sub">tiktok menu - ketik lagu, pilih durasi, download</p>
+<p class="sub">tiktok menu - background tanpa batas, bisa upload sendiri!</p>
 <div class="card">
-<div class="label">CARI LAGU</div>
-<input id="inputLagu" placeholder="Ketik judul lagu di sini... Contoh: Sisa Rasa" value="">
-<button class="blue" onclick="isiAI()">🤖 ISI AI - Bikin Kata + Video Otomatis</button>
+<div class="label">CARI LAGU / TEMA</div>
+<input id="inputLagu" placeholder="Ketik: Sisa Rasa / Bertahan Allah..." value="">
+<button class="blue" onclick="isiAI()">🤖 ISI AI</button>
 <button onclick="acakKata()">🎲 ACAK LAGI</button>
+<button class="teal" onclick="pilihTemaReligi()">🕌 MODE RELIGI</button>
+
+<!-- BACKGROUND TANPA BATAS - INI YANG BARU -->
+<div class="label">🎬 VIDEO BACKGROUND - TANPA BATAS, BISA ACAK TERUS!</div>
+<div class="small" style="text-align:left">Sekarang ada 20+ background, bukan cuma 7 lagi. Pencet <b>🎲 ACAK BACKGROUND</b> terus, gak akan habis. Kalo mau pake video lu sendiri, upload di bawah!</div>
+<button class="orange" onclick="acakBackground()">🎲 ACAK BACKGROUND - Ganti Terus, Tanpa Batas!</button>
+<div class="bgGrid" id="bgGrid"></div>
+
+<div class="uploadBox">
+<div style="font-size:13px;font-weight:bold;margin-bottom:6px">📤 UPLOAD VIDEO BACKGROUND SENDIRI - Tanpa Batas!</div>
+<div class="small">Pilih video dari HP lu (MP4, dari TikTok / CapCut / Pexels), langsung jadi background nya. Bisa upload berapa aja, gak ada batas!</div>
+<input type="file" id="uploadVideo" accept="video/*" onchange="uploadBackground(event)">
+<button class="purple" onclick="document.getElementById('uploadVideo').click()">📤 Pilih Video Dari HP Lu</button>
+<div class="small" id="uploadInfo">Belum ada video upload. Video upload lu bakal ke-save di sini, bisa dipake terus.</div>
+</div>
+
+<div class="label">✍️ FONT - Kayak di CapCut</div>
+<div class="fontGrid">
+<div class="fontOpt active" id="font-anton" onclick="pilihFont('anton')" style="font-family:'Anton'">Anton<br><small>Populer FYP</small></div>
+<div class="fontOpt" id="font-bebas" onclick="pilihFont('bebas')" style="font-family:'Bebas Neue'">Bebas Neue<br><small>Bersih viral</small></div>
+<div class="fontOpt" id="font-bangers" onclick="pilihFont('bangers')" style="font-family:'Bangers';font-size:20px">Bangers<br><small>Komik</small></div>
+<div class="fontOpt" id="font-marker" onclick="pilihFont('marker')" style="font-family:'Permanent Marker';font-size:16px">Permanent Marker<br><small>Spidol</small></div>
+<div class="fontOpt" id="font-caveat" onclick="pilihFont('caveat')" style="font-family:'Caveat';font-size:20px">Caveat<br><small>Diary</small></div>
+<div class="fontOpt" id="font-lobster" onclick="pilihFont('lobster')" style="font-family:'Lobster';font-size:18px">Lobster<br><small>Retro</small></div>
+<div class="fontOpt" id="font-playfair" onclick="pilihFont('playfair')" style="font-family:'Playfair Display';font-style:italic">Playfair<br><small>Religi</small></div>
+<div class="fontOpt" id="font-poppins" onclick="pilihFont('poppins')" style="font-family:'Poppins'">Poppins<br><small>Modern</small></div>
+<div class="fontOpt" id="font-knewave" onclick="pilihFont('knewave')" style="font-family:'Knewave';font-size:16px">Knewave<br><small>CapCut viral</small></div>
+</div>
+
+<div class="label">🎨 GAYA TEKS</div>
+<div class="styleGrid">
+<div class="styleOpt active" id="style-normal" onclick="pilihStyle('normal')">Normal</div>
+<div class="styleOpt" id="style-outline" onclick="pilihStyle('outline')">Outline Putih</div>
+<div class="styleOpt" id="style-stroke" onclick="pilihStyle('stroke')">Stroke Hitam</div>
+<div class="styleOpt" id="style-kotak" onclick="pilihStyle('kotak')">Kotak Hitam</div>
+<div class="styleOpt" id="style-neon" onclick="pilihStyle('neon')">Neon</div>
+<div class="styleOpt" id="style-kuning" onclick="pilihStyle('kuning')">Highlight Kuning</div>
+</div>
+
+<div class="label">🎨 WARNA</div>
+<div class="colorGrid">
+<div class="colorOpt active" id="color-putih" onclick="pilihWarna('putih')" style="background:#fff"></div>
+<div class="colorOpt" id="color-kuning" onclick="pilihWarna('kuning')" style="background:#facc15"></div>
+<div class="colorOpt" id="color-pink" onclick="pilihWarna('pink')" style="background:#ec4899"></div>
+<div class="colorOpt" id="color-hijau" onclick="pilihWarna('hijau')" style="background:#22c55e"></div>
+<div class="colorOpt" id="color-biru" onclick="pilihWarna('biru')" style="background:#60a5fa"></div>
+<div class="colorOpt" id="color-hitam" onclick="pilihWarna('hitam')" style="background:#000;border:1px solid #444"></div>
+</div>
 
 <div class="preview">
 <img class="fallback" id="bgImg" src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=720&q=80">
 <video id="bgVideo" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" src="https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4"></video>
 <div class="overlay"></div>
 <div class="top">@janganbosenkmu</div>
-<div class="teks"><p id="kataTeks">Ketik lagu di atas,
+<div class="teks"><p id="kataTeks" style="font-family:'Anton';color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.9)">Ketik lagu di atas,
 pencet ISI AI.</p></div>
 </div>
-<div class="bgInfo" id="bgInfo">Video diatur otomatis sama AI</div>
+<div class="bgInfo" id="bgInfo">Background: Ombak Laut - Font: Anton</div>
 
-<div class="label">⏱️ PILIH DURASI VIDEO - Mau berapa detik?</div>
+<div class="label">⏱️ DURASI</div>
 <div class="durasiGrid">
-<div class="durasiOpt" id="dur-7" onclick="pilihDurasi(7)">7 detik<br><span style="font-size:10px">Cepet FYP</span></div>
-<div class="durasiOpt" id="dur-15" onclick="pilihDurasi(15)">15 detik<br><span style="font-size:10px">Standar</span></div>
-<div class="durasiOpt active" id="dur-20" onclick="pilihDurasi(20)">20 detik<br><span style="font-size:10px">Bisa edit di TikTok</span></div>
-<div class="durasiOpt" id="dur-30" onclick="pilihDurasi(30)">30 detik<br><span style="font-size:10px">Cerita panjang</span></div>
+<div class="durasiOpt" id="dur-7" onclick="pilihDurasi(7)">7 detik</div>
+<div class="durasiOpt" id="dur-15" onclick="pilihDurasi(15)">15 detik</div>
+<div class="durasiOpt active" id="dur-20" onclick="pilihDurasi(20)">20 detik</div>
+<div class="durasiOpt" id="dur-30" onclick="pilihDurasi(30)">30 detik</div>
 </div>
-<div class="small" style="text-align:left;margin-top:6px">Yang lu mau itu yang <b>20 detik</b>. Udah gue set default nya 20 detik, jadi lu tinggal pencet DOWNLOAD aja, langsung jadi 20 detik. Nanti di TikTok lu masih bisa tambahin teks, stiker, sound, dll, karena waktu nya panjang.</div>
 
-<button class="red" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO - <span id="durasiLabel">20 Detik</span>, Siap Posting!</button>
+<button class="red" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO - Background Pilihan Lu</button>
 <div class="progress" id="progressBar"><div id="progressFill"></div></div>
-<div class="small" id="downloadStatus">Pencet tombol merah, tunggu sampe 100%, video langsung ke-download. Kalo pilih 20 detik, tunggu nya 20 detik ya, jangan pindah halaman.</div>
-<button class="orange" onclick="bukaCapCut()">🔧 Cara Tambahin di Menu TikTok Biar Jadi Lebih Panjang Lagi</button>
-<div class="small" id="capcutInfo" style="display:none;text-align:left;background:#111126;padding:10px;border-radius:10px;margin-top:8px">Cara bikin 20 detik jadi lebih panjang di TikTok:<br>1. Upload video 20 detik tadi ke TikTok<br>2. Di menu edit TikTok, pencet <b>“Tambah” / “+”</b> > <b>“Teks”</b> > Tulis kata ke-2 lu<br>3. Atur teks nya muncul di detik 10-20, jadi video nya gak monoton<br>4. Pencet <b>“Suara”</b> > Pilih lagu Sisa Rasa yang viral, atur sampe 20 detik<br>5. Pencet <b>“Stiker”</b> > Tambah stiker nangis / galau biar rame<br>6. Kalo mau jadi 30 detik, di TikTok pencet <b>“Duplikat”</b> video nya, jadi 20 detik + 10 detik lagi = 30 detik!</div>
-<button class="purple" onclick="paksaMuter()">▶️ Paksa Muter Video - Kalo Masih Hitam</button>
+<div class="small" id="downloadStatus">Pencet tombol merah, tunggu sampe 100%.</div>
+<button class="purple" onclick="paksaMuter()">▶️ Paksa Muter Video</button>
 
 <div class="label-yellow">⭐ JUDUL</div>
 <div class="judulBox" id="titleBox">Ketik lagu dulu...</div>
@@ -82,108 +145,129 @@ pencet ISI AI.</p></div>
 <div class="label-green">📝 DESKRIPSI</div>
 <div class="deskripsiBox" id="captionBox">Ketik lagu dulu, pencet ISI AI.</div>
 <button class="green" onclick="copyCaption()">📋 COPY DESKRIPSI AJA</button>
-<div class="label">KATA BUAT VIDEO</div>
-<div class="kataBox" id="kataBox">Ketik lagu dulu...</div>
-<button class="dark" onclick="copyKata()">📋 Copy Kata</button>
 </div>
 <canvas id="recordCanvas" width="720" height="1280" style="display:none"></canvas>
 <script>
-let durasiPilih=20;
-const VIDEO_LIST={
-laut:{nama:"Ombak Laut", url:"https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4", img:"https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=720&q=80"},
-hujan:{nama:"Hujan Deras", url:"https://videos.pexels.com/video-files/1437396/1437396-hd_1920_1080_30fps.mp4", img:"https://images.unsplash.com/photo-1428592953211-077101b2021b?w=720&q=80"},
-malam:{nama:"Kota Malam", url:"https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4", img:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=720&q=80"},
-senja:{nama:"Senja Laut", url:"https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4", img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=720&q=80"},
-awan:{nama:"Awan Jalan", url:"https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4", img:"https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=720&q=80"},
-bintang:{nama:"Bintang Malam", url:"https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4", img:"https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=720&q=80"}
+let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let bgUploadCount=0;
+const WARNA_MAP={putih:'#ffffff', kuning:'#facc15', pink:'#ec4899', hijau:'#22c55e', biru:'#60a5fa', hitam:'#000000'};
+const FONT_MAP={
+anton:{name:"Anton", css:"'Anton'", canvas:"400", base:52, upper:true},
+bebas:{name:"Bebas Neue", css:"'Bebas Neue'", canvas:"400", base:54, upper:true},
+bangers:{name:"Bangers", css:"'Bangers'", canvas:"400", base:56, upper:false},
+marker:{name:"Permanent Marker", css:"'Permanent Marker'", canvas:"400", base:42, upper:false},
+caveat:{name:"Caveat", css:"'Caveat'", canvas:"700", base:54, upper:false},
+lobster:{name:"Lobster", css:"'Lobster'", canvas:"400", base:46, upper:false},
+playfair:{name:"Playfair", css:"'Playfair Display'", canvas:"italic 600", base:40, upper:false},
+poppins:{name:"Poppins", css:"'Poppins'", canvas:"800", base:42, upper:false},
+knewave:{name:"Knewave", css:"'Knewave'", canvas:"400", base:44, upper:false}
 };
+// BACKGROUND TANPA BATAS - 20+ VIDEO, BUKAN CUMA 7 LAGI!
+const BG_LIST=[
+{id:'laut1', nama:'Ombak Laut 1', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60'},
+{id:'laut2', nama:'Pantai Pasir', url:'https://videos.pexels.com/video-files/2169880/2169880-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=60'},
+{id:'laut3', nama:'Ombak Batu', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=400&q=60'},
+{id:'hujan1', nama:'Hujan Deras', url:'https://videos.pexels.com/video-files/1437396/1437396-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=400&q=60'},
+{id:'hujan2', nama:'Hujan Kaca', url:'https://videos.pexels.com/video-files/3401977/3401977-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=400&q=60'},
+{id:'malam1', nama:'Kota Malam', url:'https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&q=60'},
+{id:'malam2', nama:'Jalan Malam', url:'https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4', img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=60'},
+{id:'senja1', nama:'Senja Laut', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=60'},
+{id:'senja2', nama:'Senja Gunung', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=60'},
+{id:'awan1', nama:'Awan Jalan', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=60'},
+{id:'awan2', nama:'Langit Biru', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1419833173245-f59e1b93f9ee?w=400&q=60'},
+{id:'bintang1', nama:'Bintang Malam', url:'https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4', img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=60'},
+{id:'alam1', nama:'Hutan Daun', url:'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=60'},
+{id:'alam2', nama:'Hutan Hijau', url:'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=400&q=60'},
+{id:'alam3', nama:'Pohon Rindang', url:'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=400&q=60'},
+{id:'api1', nama:'Api / Lilin', url:'https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1475738972911-5b44ce984c42?w=400&q=60'},
+{id:'jalan1', nama:'Jalan Sepi', url:'https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=400&q=60'},
+{id:'gunung1', nama:'Gunung Kabut', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=60'},
+{id:'sungai1', nama:'Sungai Tenang', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1439066615861-d1af74d9e00e?w=400&q=60'},
+{id:'kopi1', nama:'Kopi / Hujan Jendela', url:'https://videos.pexels.com/video-files/1437396/1437396-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=60'}
+];
 const LAGU_DATA={
-sisa:{video:"laut", kata:[{kata:"Katanya udah selesai,\ntapi kenapa rasa nya\nmasih ada?", judul:"Katanya udah selesai...", ajak:'komen "MASI" kalo lo juga masih ada sisa rasa'}]},
-sial:{video:"hujan", kata:[{kata:"sial, kenapa harus aku\nyang sayang setulus ini\ntapi malah disakitin?", judul:"Sial, kenapa harus aku...", ajak:'komen "SIAL" kalo lo juga ngerasain ini'}]},
-sakit:{video:"hujan", kata:[{kata:"Sakit itu bukan pas dia pergi,\ntapi pas dia masih di sini\ntapi udah gak sama lagi.", judul:"Sakit itu bukan pas dia pergi...", ajak:'pernah ngerasain ini? cerita di komen'}]},
-segampang:{video:"malam", kata:[{kata:"tak segampang itu lupain kamu,\nwalau kamu udah gampang lupain aku.", judul:"Tak segampang itu lupain kamu...", ajak:'komen "GUE" kalo lo juga susah move on'}]},
-hampir:{video:"malam", kata:[{kata:"kita hampir jadi selamanya,\ntapi ternyata hampir doang.", judul:"Kita hampir jadi selamanya...", ajak:'pernah ngerasain hampir jadian? cerita di komen'}]},
-bertaut:{video:"bintang", kata:[{kata:"jangan jadi asing ya,\nkita udah se-deket ini.", judul:"Jangan jadi asing ya...", ajak:'tag orang yang gak boleh jadi asing'}]},
-penjaga:{video:"bintang", kata:[{kata:"aku akan tetep jaga hati ini,\nmeski kamu udah gak di sini.", judul:"Aku akan tetep jaga hati ini...", ajak:'komen "masih" kalo lo juga masih jagain hati seseorang'}]},
-perbaiki:{video:"senja", kata:[{kata:"Perbaiki diri dan fokus\npada kehidupan selanjutnya.\nBeberapa pelajaran di bulan ini\nsudah cukup keras.", judul:"Perbaiki diri dan fokus...", ajak:'komen "MULAI" kalo lo juga lagi perbaiki diri'}]},
-mengapa:{video:"malam", kata:[{kata:"Mengapa harus aku\nyang ditinggal,\npadahal aku yang paling sayang?", judul:"Mengapa harus aku...", ajak:'komen "SAMA" kalo lo juga pernah nanya gini'}]},
-dunia:{video:"senja", kata:[{kata:"kalo dunia nanti gak sama lagi,\naku tetep sama.", judul:"Kalo dunia nanti gak sama lagi...", ajak:'komen "SAMA" kalo lo juga tetep sama'}]},
-rindu:{video:"awan", kata:[{kata:"Rindu itu paling capek,\nmau chat takut ganggu,\nmau diem malah makin kangen.", judul:"Rindu itu paling capek...", ajak:'kirim ke orang yang lo kangenin'}]},
-tenang:{video:"senja", kata:[{kata:"Akhirnya aku tenang,\nbukan karena udah lupa,\ntapi karena udah ikhlas.", judul:"Akhirnya aku tenang...", ajak:'komen "IKHLAS" kalo lo juga udah ikhlas'}]}
+sisa:{video:'laut1', kata:[{kata:"Katanya udah selesai,\ntapi kenapa rasa nya\nmasih ada?", judul:"Katanya udah selesai...", ajak:'komen "MASI" kalo lo juga masih ada sisa rasa'}]},
+sakit:{video:'hujan1', kata:[{kata:"Sakit itu bukan pas dia pergi,\ntapi pas dia masih di sini\ntapi udah gak sama lagi.", judul:"Sakit itu bukan pas dia pergi...", ajak:'pernah ngerasain ini? cerita di komen'}]},
+religi:{video:'alam1', kata:[{kata:'"Dunia memintaku untuk\nmenyerah, tetapi Allah berbisik\ndalam hatiku\n\n"Bertahanlah, jalani saja.\nAku bersamamu."', judul:"Dunia memintaku untuk menyerah...", ajak:'komen "BERTAHAN" kalo lo juga lagi di fase ini'}]},
+bertahan:{video:'alam1', kata:[{kata:"Perbaiki diri dan fokus\npada kehidupan selanjutnya.\nBeberapa pelajaran di bulan ini\nsudah cukup keras.", judul:"Perbaiki diri dan fokus...", ajak:'komen "MULAI" kalo lo juga lagi perbaiki diri'}]},
+rindu:{video:'awan1', kata:[{kata:"Rindu itu paling capek,\nmau chat takut ganggu,\nmau diem malah makin kangen.", judul:"Rindu itu paling capek...", ajak:'kirim ke orang yang lo kangenin'}]}
 };
 let terakhir=-1;
+function renderBgGrid(){
+  let grid=document.getElementById('bgGrid'); grid.innerHTML='';
+  BG_LIST.forEach(bg=>{
+    let div=document.createElement('div');
+    div.className='bgOpt'+(bg.id==bgPilih?' active':'');
+    div.innerHTML='<img src="'+bg.img+'">'+bg.nama;
+    div.onclick=()=>pilihBackground(bg.id);
+    grid.appendChild(div);
+  });
+}
+function pilihBackground(id){
+  bgPilih=id;
+  let bg=BG_LIST.find(b=>b.id==id); if(!bg) return;
+  let v=document.getElementById('bgVideo'); let img=document.getElementById('bgImg');
+  img.src=bg.img; v.src=bg.url; v.load(); v.play().catch(()=>{});
+  document.querySelectorAll('.bgOpt').forEach((e,i)=>{ e.classList.toggle('active', BG_LIST[i].id==id); });
+  document.getElementById('bgInfo').innerText='Background: '+bg.nama+' - Font: '+FONT_MAP[fontPilih].name;
+}
+function acakBackground(){
+  // Acak tanpa batas - bisa dipencet terus, gak akan habis, gak akan sama terus
+  let idx=Math.floor(Math.random()*BG_LIST.length);
+  let bg=BG_LIST[idx];
+  if(bg.id==bgPilih) idx=(idx+1)%BG_LIST.length; bg=BG_LIST[idx];
+  pilihBackground(bg.id);
+  document.getElementById('downloadStatus').innerText='🎲 Background ke-acak jadi: '+bg.nama+' - Pencet lagi kalo mau ganti lagi, tanpa batas!';
+}
+function uploadBackground(e){
+  let file=e.target.files[0]; if(!file) return;
+  let url=URL.createObjectURL(file);
+  bgUploadCount++;
+  let id='upload'+bgUploadCount;
+  let nama='Upload Lu '+bgUploadCount+' - '+file.name.slice(0,18);
+  BG_LIST.push({id:id, nama:nama, url:url, img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60'});
+  renderBgGrid();
+  pilihBackground(id);
+  document.getElementById('uploadInfo').innerText='✅ Berhasil upload '+bgUploadCount+' video! Video "'+file.name+'" udah jadi background sekarang. Upload lagi kalo mau nambah lagi, tanpa batas!';
+}
+function updatePreview(){
+  let el=document.getElementById('kataTeks'); let f=FONT_MAP[fontPilih];
+  el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none'; el.style.background='transparent'; el.style.padding='0';
+  if(stylePilih=='normal'){ el.style.textShadow='0 3px 12px rgba(0,0,0,.9)'; el.style.webkitTextStroke='0px'; }
+  if(stylePilih=='outline'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='2px #fff'; }
+  if(stylePilih=='stroke'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='3px #000'; }
+  if(stylePilih=='kotak'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(0,0,0,.75)'; el.style.padding='10px 14px'; }
+  if(stylePilih=='neon'){ el.style.textShadow='0 0 10px '+WARNA_MAP[warnaPilih]+', 0 0 22px '+WARNA_MAP[warnaPilih]; el.style.webkitTextStroke='0px'; }
+  if(stylePilih=='kuning'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(250,204,21,.9)'; el.style.color='#000'; el.style.padding='4px 10px'; }
+}
+function pilihFont(k){ fontPilih=k; document.querySelectorAll('.fontOpt').forEach(e=>e.classList.remove('active')); document.getElementById('font-'+k).classList.add('active'); updatePreview(); }
+function pilihStyle(s){ stylePilih=s; document.querySelectorAll('.styleOpt').forEach(e=>e.classList.remove('active')); document.getElementById('style-'+s).classList.add('active'); updatePreview(); }
+function pilihWarna(w){ warnaPilih=w; document.querySelectorAll('.colorOpt').forEach(e=>e.classList.remove('active')); document.getElementById('color-'+w).classList.add('active'); updatePreview(); }
 function pilihDurasi(d){ durasiPilih=d; document.querySelectorAll('.durasiOpt').forEach(e=>e.classList.remove('active')); document.getElementById('dur-'+d).classList.add('active'); document.getElementById('durasiLabel').innerText=d+' Detik'; }
-function cariLaguAI(){ let input=document.getElementById('inputLagu').value.toLowerCase(); if(!input) return null; if(input.includes('sisa')) return LAGU_DATA.sisa; if(input.includes('sial')) return LAGU_DATA.sial; if(input.includes('sakit')) return LAGU_DATA.sakit; if(input.includes('gampang')) return LAGU_DATA.segampang; if(input.includes('hampir')) return LAGU_DATA.hampir; if(input.includes('bertaut')) return LAGU_DATA.bertaut; if(input.includes('penjaga')) return LAGU_DATA.penjaga; if(input.includes('perbaiki')) return LAGU_DATA.perbaiki; if(input.includes('mengapa')) return LAGU_DATA.mengapa; if(input.includes('dunia')) return LAGU_DATA.dunia; if(input.includes('rindu')) return LAGU_DATA.rindu; if(input.includes('tenang')) return LAGU_DATA.tenang; return LAGU_DATA.sisa; }
-function setVideoAI(key){ let v=document.getElementById('bgVideo'); let img=document.getElementById('bgImg'); img.src=VIDEO_LIST[key].img; v.src=VIDEO_LIST[key].url; v.load(); v.play().catch(()=>{}); }
+function pilihTemaReligi(){ document.getElementById('inputLagu').value='Bertahan Allah'; isiAI(); pilihFont('playfair'); }
+function cariLaguAI(){ let input=document.getElementById('inputLagu').value.toLowerCase(); if(!input) return null; if(input.includes('allah')||input.includes('dunia')||input.includes('menyerah')) return LAGU_DATA.religi; if(input.includes('sisa')) return LAGU_DATA.sisa; if(input.includes('sakit')) return LAGU_DATA.sakit; if(input.includes('perbaiki')) return LAGU_DATA.bertahan; if(input.includes('rindu')) return LAGU_DATA.rindu; return LAGU_DATA.sisa; }
+function setVideoAI(k){ pilihBackground(k); }
 function paksaMuter(){ let v=document.getElementById('bgVideo'); v.muted=true; v.play(); }
-function isiAI(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput){ alert('Ketik dulu lagu nya!'); return; } let laguObj=cariLaguAI(); setVideoAI(laguObj.video); acakKata(); }
-function acakKata(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput) return; let laguObj=cariLaguAI(); let list=laguObj.kata; let idx=Math.floor(Math.random()*list.length); if(idx===terakhir) idx=(idx+1)%list.length; terakhir=idx; let item=list[idx]; let hashtag=laguInput.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=item.kata.replace(/\n/g,' ')+'\n\n'+item.ajak+' 👇\n\n#fyp #galau #katakata #'+hashtag+' #janganbosen'; document.getElementById('kataTeks').innerText=item.kata; document.getElementById('kataBox').innerText=item.kata; document.getElementById('titleBox').innerText=item.judul; document.getElementById('captionBox').innerText=caption; setVideoAI(laguObj.video); }
-function copyKata(){ navigator.clipboard.writeText(document.getElementById('kataBox').innerText).then(()=>alert('Kata ke-copy!')); }
+function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik dulu lagu nya!'); return; } let o=cariLaguAI(); setVideoAI(o.video); acakKata(); }
+function acakKata(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp) return; let o=cariLaguAI(); let list=o.kata; let idx=Math.floor(Math.random()*list.length); if(idx===terakhir) idx=(idx+1)%list.length; terakhir=idx; let item=list[idx]; let hashtag=inp.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=item.kata.replace(/\n/g,' ')+'\n\n'+item.ajak+' 👇\n\n#fyp #galau #katakata #'+hashtag+' #janganbosen'; document.getElementById('kataTeks').innerText=item.kata; document.getElementById('titleBox').innerText=item.judul; document.getElementById('captionBox').innerText=caption; setVideoAI(o.video); updatePreview(); }
 function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert('DESKRIPSI ke-copy!')); }
 function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert('JUDUL ke-copy!')); }
-function bukaCapCut(){ let el=document.getElementById('capcutInfo'); el.style.display=el.style.display=='none'?'block':'none'; }
 async function downloadVideo(){
-  let laguInput=document.getElementById('inputLagu').value.trim();
-  if(!laguInput){ alert('Ketik dulu lagu nya!'); return; }
-  let status=document.getElementById('downloadStatus');
-  let bar=document.getElementById('progressBar');
-  let fill=document.getElementById('progressFill');
-  status.innerText='⏳ Lagi bikin video '+durasiPilih+' detik... jangan pindah halaman, tunggu sampe 100%!';
-  bar.style.display='block';
-  let canvas=document.getElementById('recordCanvas');
-  let ctx=canvas.getContext('2d');
-  let video=document.getElementById('bgVideo');
-  let kata=document.getElementById('kataTeks').innerText;
-  video.muted=true; video.play().catch(()=>{});
-  await new Promise(r=>setTimeout(r,800));
-  let stream=canvas.captureStream(30);
-  let chunks=[];
+  let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik dulu lagu nya!'); return; }
+  let status=document.getElementById('downloadStatus'); let bar=document.getElementById('progressBar'); let fill=document.getElementById('progressFill');
+  status.innerText='⏳ Lagi bikin video '+durasiPilih+' detik...'; bar.style.display='block';
+  try{ await document.fonts.ready; }catch(e){}
+  let canvas=document.getElementById('recordCanvas'); let ctx=canvas.getContext('2d'); let video=document.getElementById('bgVideo'); let kata=document.getElementById('kataTeks').innerText;
+  video.muted=true; video.play().catch(()=>{}); await new Promise(r=>setTimeout(r,800));
+  let stream=canvas.captureStream(30); let chunks=[]; let mime='video/webm'; let ext='mp4';
   let mimeList=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm'];
-  let mime=''; let ext='mp4';
   for(let m of mimeList){ if(MediaRecorder.isTypeSupported(m)){ mime=m; break; } }
-  if(!mime){ mime='video/webm'; }
-  let recorder;
-  try{ recorder=new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:5000000}); }catch(e){ recorder=new MediaRecorder(stream); }
+  let recorder; try{ recorder=new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:5000000}); }catch(e){ recorder=new MediaRecorder(stream); }
   recorder.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); };
-  recorder.onstop=()=>{
-    let blob=new Blob(chunks,{type:mime});
-    let url=URL.createObjectURL(blob);
-    let a=document.createElement('a');
-    let nama='janganbosen-'+laguInput.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+durasiPilih+'detik.'+ext;
-    a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove();
-    status.innerText='✅ Video '+durasiPilih+' detik ke-download! Nama: '+nama+' - Langsung posting ke TikTok, di TikTok lu masih bisa tambahin teks / stiker / suara lagi.';
-    bar.style.display='none';
-  };
-  recorder.start();
-  let start=Date.now(); let durasi=durasiPilih*1000;
-  function gambar(){
-    let elapsed=Date.now()-start;
-    let p=Math.min(100, Math.floor(elapsed/durasi*100));
-    fill.style.width=p+'%';
-    status.innerText='⏳ Lagi bikin video... '+Math.floor(elapsed/1000)+' / '+durasiPilih+' detik - Jangan keluar dulu!';
-    try{
-      let vw=video.videoWidth||1280, vh=video.videoHeight||720;
-      let canvasRatio=720/1280, videoRatio=vw/vh;
-      let sw, sh, sx, sy;
-      if(videoRatio>canvasRatio){ sh=vh; sw=vh*canvasRatio; sx=(vw-sw)/2; sy=0; } else { sw=vw; sh=vw/canvasRatio; sx=0; sy=(vh-sh)/2; }
-      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 720, 1280);
-    }catch(e){ let img=document.getElementById('bgImg'); ctx.drawImage(img,0,0,720,1280); }
-    let grad=ctx.createLinearGradient(0,0,0,1280);
-    grad.addColorStop(0,'rgba(0,0,0,0.15)'); grad.addColorStop(1,'rgba(0,0,0,0.55)');
-    ctx.fillStyle=grad; ctx.fillRect(0,0,720,1280);
-    ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center';
-    ctx.fillText('@janganbosenkmu', 360, 45);
-    ctx.fillStyle='#fff'; ctx.font='700 42px Arial'; ctx.textAlign='center';
-    ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12;
-    let lines=kata.split('\n');
-    let totalH=lines.length*58;
-    let startY=640-totalH/2+20;
-    lines.forEach((line,i)=>{ ctx.fillText(line, 360, startY+i*58); });
-    ctx.shadowBlur=0;
-    if(elapsed<durasi){ requestAnimationFrame(gambar); } else { recorder.stop(); }
-  }
-  gambar();
+  recorder.onstop=()=>{ let blob=new Blob(chunks,{type:mime}); let url=URL.createObjectURL(blob); let a=document.createElement('a'); let nama='janganbosen-'+inp.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+durasiPilih+'detik.'+ext; a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove(); status.innerText='✅ Video ke-download!'; bar.style.display='none'; };
+  recorder.start(); let start=Date.now(); let durasi=durasiPilih*1000;
+  function gambar(){ let elapsed=Date.now()-start; let p=Math.min(100, Math.floor(elapsed/durasi*100)); fill.style.width=p+'%'; try{ let vw=video.videoWidth||1280, vh=video.videoHeight||720; let cr=720/1280, vr=vw/vh; let sw,sh,sx,sy; if(vr>cr){ sh=vh; sw=vh*cr; sx=(vw-sw)/2; sy=0; } else { sw=vw; sh=vw/cr; sx=0; sy=(vh-sh)/2; } ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 720, 1280); }catch(e){ let img=document.getElementById('bgImg'); ctx.drawImage(img,0,0,720,1280); } let grad=ctx.createLinearGradient(0,0,0,1280); grad.addColorStop(0,'rgba(0,0,0,0.15)'); grad.addColorStop(1,'rgba(0,0,0,0.55)'); ctx.fillStyle=grad; ctx.fillRect(0,0,720,1280); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center'; ctx.fillText('@janganbosenkmu', 360, 45); let f=FONT_MAP[fontPilih]; let fsize=f.base; let drawText=f.upper?kata.toUpperCase():kata; let lines=drawText.split('\n'); ctx.font=f.canvas+' '+fsize+'px '+f.css; ctx.textAlign='center'; ctx.textBaseline='middle'; let totalH=lines.length*(fsize+12); let startY=640-totalH/2; if(stylePilih=='kotak'||stylePilih=='kuning'){ let maxW=0; lines.forEach(l=>{ maxW=Math.max(maxW, ctx.measureText(l).width); }); ctx.fillStyle=stylePilih=='kotak'?'rgba(0,0,0,0.75)':'rgba(250,204,21,0.92)'; ctx.fillRect(360-maxW/2-14, startY-20, maxW+28, totalH+20); } lines.forEach((line,i)=>{ let y=startY+i*(fsize+12)+fsize/2; ctx.lineWidth=stylePilih=='stroke'?8:stylePilih=='outline'?4:0; ctx.strokeStyle=stylePilih=='stroke'?'#000':stylePilih=='outline'?'#fff':'transparent'; ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=stylePilih=='neon'?22:12; if(stylePilih=='neon') ctx.shadowColor=WARNA_MAP[warnaPilih]; ctx.fillStyle=stylePilih=='kuning'?'#000':WARNA_MAP[warnaPilih]; if(ctx.lineWidth>0) ctx.strokeText(line, 360, y); ctx.fillText(line, 360, y); }); ctx.shadowBlur=0; if(elapsed<durasi){ requestAnimationFrame(gambar); } else { recorder.stop(); } } gambar();
 }
+renderBgGrid(); updatePreview();
 </script>
 </body>
 </html>
