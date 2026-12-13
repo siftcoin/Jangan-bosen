@@ -100,7 +100,6 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:10px;font-siz
 <label>Font</label>
 <div class="chipGrid" id="fontGrid"></div>
 
-<!-- UKURAN TULISAN - INI YANG BARU! -->
 <label>Ukuran Tulisan</label>
 <div style="display:flex;gap:6px">
 <div class="ukuranBtn" id="ukuran-kecil" onclick="pilihUkuran('kecil')">Kecil<small>kata panjang</small></div>
@@ -165,18 +164,16 @@ buat kata.</p></div>
 </div>
 <canvas id="recordCanvas" width="720" height="1280" style="display:none"></canvas>
 <script>
-// ===== UKURAN TULISAN - BARU! =====
-// Kecil: buat kata panjang, font kecil, muat banyak baris
-// Sedang: standar, buat kata biasa
-// Besar: buat kata pendek, font gede
-// Jumbo: buat kata 2-3 baris doang, font gede banget!
+// ===== FIX "/" DOANG! =====
+// Kalau Gemini ngasih kata cuma "/" / kosong / 1-2 huruf, itu kata GAGAL!
+// Sekarang dicek dulu: kalau kata nya jelek, minta ulang ke Gemini, kalau masih jelek, pakai kata cadangan!
 const MODEL_LIST = ['gemini-3.8-flash','gemini-3-flash-preview','gemini-2.5-flash','gemini-1.5-flash'];
 let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let bgUploadCount=0; let lihatKey=false; let bgIsVideo=false; let ukuranPilih='sedang';
 const UKURAN_MAP={
-  kecil:{preview:18, canvas:36, label:'Kecil'},
-  sedang:{preview:24, canvas:52, label:'Sedang'},
-  besar:{preview:30, canvas:64, label:'Besar'},
-  jumbo:{preview:36, canvas:78, label:'Jumbo'}
+  kecil:{preview:18, canvas:36},
+  sedang:{preview:24, canvas:52},
+  besar:{preview:30, canvas:64},
+  jumbo:{preview:36, canvas:78}
 };
 const WARNA_MAP={putih:'#ffffff', kuning:'#facc15', pink:'#ec4899', hijau:'#22c55e', biru:'#60a5fa', hitam:'#000000'};
 const FONT_MAP={
@@ -209,9 +206,25 @@ let bgVideoEl=document.getElementById('bgVideo');
 function fixKata(teks){
   if(!teks) return '';
   let s=String(teks);
+  // Hati-hati: jangan hapus "/" yang di tengah kata! Cuma hapus backslash "\" aja!
   s=s.replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n').replace(/\\N/g,'\n');
-  s=s.replace(/\\+/g,'').replace(/\n{3,}/g,'\n\n');
+  // Hapus backslash doang, BUKAN slash "/"! Dulu bug nya di sini, slash nya kehapus / ke-sisa!
+  s=s.replace(/\\/g,'');
+  s=s.replace(/\n{3,}/g,'\n\n');
   return s.trim();
+}
+// Cek kata nya bener apa enggak: minimal 10 huruf, minimal 3 kata, gak boleh cuma "/" / "." / simbol doang!
+function kataValid(kata){
+  if(!kata) return false;
+  let s=kata.trim();
+  if(s.length<10) return false;
+  if(s==='/' || s==='.' || s==='-' || s==='...' || s==='//') return false;
+  // Kalau cuma simbol doang, tanpa huruf, itu gagal!
+  let huruf=s.replace(/[^a-zA-Z]/g,'');
+  if(huruf.length<10) return false;
+  let kataArr=s.split(/\s+/).filter(Boolean);
+  if(kataArr.length<3) return false;
+  return true;
 }
 function getApiKey(){ return localStorage.getItem('janganbosen_gemini_key')||''; }
 function updateLockUI(){
@@ -306,8 +319,9 @@ function parseGeminiJSON(teks){
       }
       if(kata) return {kata:fixKata(kata), judul:fixKata(ambil('judul'))||'Lagu ini ngena banget...', ajak:fixKata(ambil('ajak'))||'komen kalo lo ngerasain ini', tema:ambil('tema')||'umum', video:ambil('video')||'laut'};
     }catch(e2){}
+    // JANGAN pakai kata mentah yang cuma "/"! Kalau mentah nya jelek, buang aja!
     let kataMentah=fixKata(bersih.replace(/[{}"]/g,'').replace(/kata:|judul:|ajak:/gi,'').trim().slice(0,500));
-    if(kataMentah) return {kata:kataMentah, judul:'Lagu ini ngena banget...', ajak:'komen kalo lo ngerasain ini', tema:'umum', video:'laut'};
+    if(kataValid(kataMentah)) return {kata:kataMentah, judul:'Lagu ini ngena banget...', ajak:'komen kalo lo ngerasain ini', tema:'umum', video:'laut'};
     throw e1;
   }
 }
@@ -325,14 +339,27 @@ function renderFontGrid(){
 }
 async function panggilGeminiBeneran(judulLagu){
   let key=getApiKey(); if(!key) return null;
-  let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia. Buat 1 kata galau yang DALAM dan PANJANG untuk lagu "'+judulLagu+'". Bahasa gaul Indonesia, bikin orang nangis / keinget mantan / pengen komen. BOLEH PANJANG, boleh sampai 8-10 baris, boleh cerita, jangan pendek-pendek. Jangan pakai tanda kutip ganda di dalam kata. Format HARUS JSON valid saja: {"kata":"kata galau panjang, pisahkan baris dengan \\n","judul":"judul pendek penasaran","ajak":"ajakan komen","tema":"merelakan atau rindu atau sakit atau religi atau perbaiki atau hampir atau sisa","video":"laut atau hujan atau malam atau senja atau awan atau alam atau bintang","makna":"makna lagu 1 kalimat"}';
-  try{
-    let hasil=await callGemini(prompt, key);
-    let json=parseGeminiJSON(hasil.teks);
-    json.modelDipake=hasil.model;
-    json.kata=fixKata(json.kata); json.judul=fixKata(json.judul); json.ajak=fixKata(json.ajak);
-    return json;
-  }catch(e){ return {error:e.message}; }
+  let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia. Buat 1 kata galau yang DALAM dan PANJANG untuk lagu "'+judulLagu+'". Bahasa gaul Indonesia, bikin orang nangis / keinget mantan / pengen komen. BOLEH PANJANG, boleh sampai 8-10 baris, boleh cerita, jangan pendek-pendek. WAJIB: kata harus minimal 30 huruf, minimal 8 kata, jangan cuma "/" atau simbol doang, harus kalimat beneran! Jangan pakai tanda kutip ganda di dalam kata. Format HARUS JSON valid saja: {"kata":"kata galau panjang, pisahkan baris dengan \\n","judul":"judul pendek penasaran","ajak":"ajakan komen","tema":"merelakan atau rindu atau sakit atau religi atau perbaiki atau hampir atau sisa","video":"laut atau hujan atau malam atau senja atau awan atau alam atau bintang","makna":"makna lagu 1 kalimat"}';
+  // Coba sampai 2x kalau kata nya jelek (cuma "/" doang)!
+  for(let percobaan=1; percobaan<=2; percobaan++){
+    try{
+      let hasil=await callGemini(prompt + (percobaan>1 ? ' PENTING: Jangan ulangi jawaban sebelumnya yang gagal, buat kata baru yang panjang dan lengkap!' : ''), key);
+      let json=parseGeminiJSON(hasil.teks);
+      json.modelDipake=hasil.model;
+      json.kata=fixKata(json.kata); json.judul=fixKata(json.judul); json.ajak=fixKata(json.ajak);
+      // Cek kata nya valid apa enggak!
+      if(kataValid(json.kata)){
+        return json;
+      } else {
+        console.log('Kata gagal, cuma "'+json.kata+'", coba lagi...');
+        continue;
+      }
+    }catch(e){
+      if(percobaan===2) return {error:e.message};
+      continue;
+    }
+  }
+  return {error:'Gemini ngasih kata yang jelek terus, coba pencet Acak Lagi'};
 }
 function fallbackTiruan(judul){
   let s=judul.toLowerCase();
@@ -369,7 +396,6 @@ function uploadBackground(e){
   renderBgGrid(); pilihBackground(id);
   document.getElementById('uploadInfo').innerText='Ditambahkan: '+file.name;
 }
-// ===== PILIH UKURAN - INI FUNGSI BARU NYA! =====
 function pilihUkuran(u){
   ukuranPilih=u;
   document.querySelectorAll('.ukuranBtn').forEach(e=>e.classList.remove('active'));
@@ -381,7 +407,6 @@ function updatePreview(){
   let f=FONT_MAP[fontPilih];
   el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none';
   el.style.background='transparent'; el.style.padding='0'; el.style.borderRadius='0';
-  // Ukuran dari pilihan lu, BUKAN auto lagi! Tapi kalau kata nya panjang banget, tetep dikecilin dikit biar muat.
   let baseSize=UKURAN_MAP[ukuranPilih].preview;
   let kata=el.innerText||'';
   let lineCount=kata.split('\n').length;
@@ -401,6 +426,11 @@ function pilihWarna(w){ warnaPilih=w; document.querySelectorAll('.colorDot').for
 function pilihDurasi(d){ durasiPilih=d; document.querySelectorAll('.chip').forEach(e=>{ if(e.id && e.id.startsWith('dur-')) e.classList.remove('active'); }); document.getElementById('dur-'+d).classList.add('active'); }
 function tampilkanHasil(hasil, judulLagu){
   let kata=fixKata(hasil.kata);
+  // Pengaman terakhir: kalau kata nya masih "/" doang, jangan ditampilin, pakai kata cadangan!
+  if(!kataValid(kata)){
+    let fb=fallbackTiruan(judulLagu);
+    kata=fb.kata; hasil.judul=fb.judul; hasil.ajak=fb.ajak;
+  }
   let judul=fixKata(hasil.judul);
   let ajak=fixKata(hasil.ajak||'komen kalo lo ngerasain ini');
   let hashtag=judulLagu.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau';
@@ -410,7 +440,7 @@ function tampilkanHasil(hasil, judulLagu){
   document.getElementById('captionBox').innerText=caption;
   let videoKey=hasil.video||'laut'; let bgId=VIDEO_MAP[videoKey]||'laut1'; pilihBackground(bgId); updatePreview();
 }
-async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik lagu dulu.'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText='Belum ada API Key. Paste di atas dulu.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerText='Membuat kata panjang...'; document.getElementById('kataTeks').innerText='Membuat kata...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText='Gagal: '+(hasil?hasil.error:'Gagal menyambung'); let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerText='Selesai. Tema: '+(hasil.tema||'-')+'. Ukuran: '+UKURAN_MAP[ukuranPilih].label; tampilkanHasil(hasil, inp); }
+async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik lagu dulu.'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText='Belum ada API Key. Paste di atas dulu.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerText='Membuat kata...'; document.getElementById('kataTeks').innerText='Membuat kata...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText='Gagal: '+(hasil?hasil.error:'Gagal menyambung'); let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerText='Selesai. Tema: '+(hasil.tema||'-')+'. Ukuran: '+UKURAN_MAP[ukuranPilih].preview+'px'; tampilkanHasil(hasil, inp); }
 async function acakKata(){ await isiAI(); }
 function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert('Deskripsi tersalin.')); }
 function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert('Judul tersalin.')); }
@@ -427,6 +457,12 @@ function gambarBackgroundKenBurns(ctx, img, progress){
 }
 async function downloadVideo(){
   let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik lagu dulu.'); return; }
+  // Pengaman download: kalau kata nya "/" doang, jangan download!
+  let kataCheck=fixKata(document.getElementById('kataTeks').innerText);
+  if(!kataValid(kataCheck) && kataCheck!=='Ketik lagu,' && !kataCheck.includes('Membuat kata')){
+    alert('Kata nya masih "/" doang, buat kata dulu yang bener!');
+    return;
+  }
   let status=document.getElementById('downloadStatus'); let bar=document.getElementById('progressBar'); let fill=document.getElementById('progressFill');
   status.innerText='Membuat video '+durasiPilih+' detik...'; bar.style.display='block';
   try{ await document.fonts.ready; }catch(e){}
@@ -485,7 +521,6 @@ async function downloadVideo(){
     ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center'; ctx.fillText('JANGANBOSEN', 360, 45);
     let f=FONT_MAP[fontPilih];
     let drawText=f.upper?kata.toUpperCase():kata;
-    // Ukuran dari pilihan lu! Kecil 36, Sedang 52, Besar 64, Jumbo 78 - tapi kalau kata nya panjang banget, tetep dikecilin dikit biar muat!
     let baseCanvas=UKURAN_MAP[ukuranPilih].canvas;
     let fsize=baseCanvas;
     let lines=[];
