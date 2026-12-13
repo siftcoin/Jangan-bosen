@@ -35,7 +35,7 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:10px;font-siz
 .preview .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1),rgba(0,0,0,.55))}
 .preview .top{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:11px;color:#ddd;letter-spacing:0.3px;font-family:'Archivo Black'}
 .preview .teks{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px 24px}
-.preview .teks p{font-size:24px;line-height:1.45;margin:0;font-weight:700;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;max-width:100%}
+.preview .teks p{font-size:22px;line-height:1.5;margin:0;font-weight:700;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;max-width:100%}
 .chipGrid{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:9px 12px;border-radius:999px;background:#141414;border:1px solid #262626;font-size:12px;cursor:pointer;color:#ccc}
 .chip.active{background:#fff;color:#000;border-color:#fff;font-weight:600}
@@ -56,6 +56,9 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:10px;font-siz
 .progress div{height:100%;width:0%;background:#fff}
 .divider{height:1px;background:#1f1f1f;margin:20px 0}
 .bgNote{font-size:11px;color:#888;line-height:1.6;margin-top:8px}
+.ukuranBtn{flex:1;padding:12px;border-radius:12px;background:#141414;border:1px solid #262626;color:#ccc;cursor:pointer;text-align:center}
+.ukuranBtn.active{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.ukuranBtn small{display:block;font-size:10px;opacity:.7;margin-top:2px}
 </style>
 </head>
 <body>
@@ -87,7 +90,7 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:10px;font-siz
 <label>Background</label>
 <button class="secondary" style="margin-bottom:10px" onclick="acakBackground()">Acak Background</button>
 <div class="bgGrid" id="bgGrid"></div>
-<p class="bgNote">Background sekarang pakai foto yang bergerak pelan (zoom). Dijamin keluar, tidak hitam lagi kayak video Pexels yang ke-blokir. Kalau mau video beneran, upload video kamu sendiri di bawah.</p>
+<p class="bgNote">Background pakai foto yang bergerak pelan (zoom). Dijamin keluar. Kalau mau video beneran, upload video kamu sendiri di bawah.</p>
 <div style="margin-top:6px">
 <input type="file" id="uploadVideo" accept="video/*,image/*" onchange="uploadBackground(event)" style="display:none">
 <button class="ghost" onclick="document.getElementById('uploadVideo').click()">+ Upload video / foto sendiri</button>
@@ -96,6 +99,15 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:10px;font-siz
 
 <label>Font</label>
 <div class="chipGrid" id="fontGrid"></div>
+
+<!-- UKURAN TULISAN - INI YANG BARU! -->
+<label>Ukuran Tulisan</label>
+<div style="display:flex;gap:6px">
+<div class="ukuranBtn" id="ukuran-kecil" onclick="pilihUkuran('kecil')">Kecil<small>kata panjang</small></div>
+<div class="ukuranBtn active" id="ukuran-sedang" onclick="pilihUkuran('sedang')">Sedang<small>standar</small></div>
+<div class="ukuranBtn" id="ukuran-besar" onclick="pilihUkuran('besar')">Besar<small>kata pendek</small></div>
+<div class="ukuranBtn" id="ukuran-jumbo" onclick="pilihUkuran('jumbo')">Jumbo<small>2-3 baris</small></div>
+</div>
 
 <label>Gaya</label>
 <div class="chipGrid" id="styleGrid">
@@ -153,13 +165,19 @@ buat kata.</p></div>
 </div>
 <canvas id="recordCanvas" width="720" height="1280" style="display:none"></canvas>
 <script>
-// ===== FIX BACKGROUND HITAM! =====
-// Dulu: Pakai video Pexels, sering ke-blokir CORS, jadi hitam.
-// Sekarang: Pakai FOTO Unsplash + efek ZOOM pelan (Ken Burns) di canvas.
-// Foto Unsplash selalu ke-load, gak pernah ke-blokir, jadi background pasti keluar!
-// Kalau upload video sendiri, baru pakai video asli.
+// ===== UKURAN TULISAN - BARU! =====
+// Kecil: buat kata panjang, font kecil, muat banyak baris
+// Sedang: standar, buat kata biasa
+// Besar: buat kata pendek, font gede
+// Jumbo: buat kata 2-3 baris doang, font gede banget!
 const MODEL_LIST = ['gemini-3.8-flash','gemini-3-flash-preview','gemini-2.5-flash','gemini-1.5-flash'];
-let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let bgUploadCount=0; let lihatKey=false; let bgIsVideo=false; let bgIsUpload=false;
+let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let bgUploadCount=0; let lihatKey=false; let bgIsVideo=false; let ukuranPilih='sedang';
+const UKURAN_MAP={
+  kecil:{preview:18, canvas:36, label:'Kecil'},
+  sedang:{preview:24, canvas:52, label:'Sedang'},
+  besar:{preview:30, canvas:64, label:'Besar'},
+  jumbo:{preview:36, canvas:78, label:'Jumbo'}
+};
 const WARNA_MAP={putih:'#ffffff', kuning:'#facc15', pink:'#ec4899', hijau:'#22c55e', biru:'#60a5fa', hitam:'#000000'};
 const FONT_MAP={
 anton:{name:"Anton", css:"'Anton'", canvas:"400", base:52, upper:true},
@@ -172,7 +190,6 @@ playfair:{name:"Playfair", css:"'Playfair Display'", canvas:"italic 600", base:4
 poppins:{name:"Poppins", css:"'Poppins'", canvas:"800", base:42, upper:false},
 knewave:{name:"Knewave", css:"'Knewave'", canvas:"400", base:44, upper:false}
 };
-// BACKGROUND BARU - SEMUA PAKAI FOTO UNSPLASH, BUKAN VIDEO PEXELS LAGI!
 const BG_LIST=[
 {id:'laut1', nama:'Ombak', img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=1080&q=80'},
 {id:'laut2', nama:'Pantai', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1080&q=80'},
@@ -222,7 +239,7 @@ async function callGemini(prompt, key){
   let urutan=modelOk ? [modelOk, ...MODEL_LIST.filter(m=>m!==modelOk)] : MODEL_LIST;
   for(let model of urutan){
     try{
-      let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.9, maxOutputTokens:500}})});
+      let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.9, maxOutputTokens:800}})});
       let data=await res.json();
       if(data.error) throw new Error(data.error.message);
       let teks=data.candidates[0].content.parts[0].text;
@@ -289,7 +306,7 @@ function parseGeminiJSON(teks){
       }
       if(kata) return {kata:fixKata(kata), judul:fixKata(ambil('judul'))||'Lagu ini ngena banget...', ajak:fixKata(ambil('ajak'))||'komen kalo lo ngerasain ini', tema:ambil('tema')||'umum', video:ambil('video')||'laut'};
     }catch(e2){}
-    let kataMentah=fixKata(bersih.replace(/[{}"]/g,'').replace(/kata:|judul:|ajak:/gi,'').trim().slice(0,200));
+    let kataMentah=fixKata(bersih.replace(/[{}"]/g,'').replace(/kata:|judul:|ajak:/gi,'').trim().slice(0,500));
     if(kataMentah) return {kata:kataMentah, judul:'Lagu ini ngena banget...', ajak:'komen kalo lo ngerasain ini', tema:'umum', video:'laut'};
     throw e1;
   }
@@ -308,7 +325,7 @@ function renderFontGrid(){
 }
 async function panggilGeminiBeneran(judulLagu){
   let key=getApiKey(); if(!key) return null;
-  let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia. Buat 1 kata galau untuk lagu "'+judulLagu+'". Bahasa gaul Indonesia, singkat, dalam. ATURAN WAJIB: Maksimal 4 baris. Tiap baris maksimal 6 kata. Jangan bikin 1 baris panjang. Jangan pakai tanda kutip ganda. Format HARUS JSON valid saja: {"kata":"baris 1 \\n baris 2 \\n baris 3","judul":"judul pendek penasaran","ajak":"ajakan komen","tema":"merelakan atau rindu atau sakit atau religi atau perbaiki atau hampir atau sisa","video":"laut atau hujan atau malam atau senja atau awan atau alam atau bintang","makna":"makna lagu 1 kalimat"}';
+  let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia. Buat 1 kata galau yang DALAM dan PANJANG untuk lagu "'+judulLagu+'". Bahasa gaul Indonesia, bikin orang nangis / keinget mantan / pengen komen. BOLEH PANJANG, boleh sampai 8-10 baris, boleh cerita, jangan pendek-pendek. Jangan pakai tanda kutip ganda di dalam kata. Format HARUS JSON valid saja: {"kata":"kata galau panjang, pisahkan baris dengan \\n","judul":"judul pendek penasaran","ajak":"ajakan komen","tema":"merelakan atau rindu atau sakit atau religi atau perbaiki atau hampir atau sisa","video":"laut atau hujan atau malam atau senja atau awan atau alam atau bintang","makna":"makna lagu 1 kalimat"}';
   try{
     let hasil=await callGemini(prompt, key);
     let json=parseGeminiJSON(hasil.teks);
@@ -319,27 +336,24 @@ async function panggilGeminiBeneran(judulLagu){
 }
 function fallbackTiruan(judul){
   let s=judul.toLowerCase();
-  if(s.includes('merelakan')||s.includes('relakan')) return {kata:"Aku udah merelakanmu,\nwalau hati ku masih\nbelum rela.", judul:"Yang telah merelakan...", ajak:'komen "RELA" kalo lo juga lagi belajar merelakan', tema:'merelakan', video:'senja'};
+  if(s.includes('merelakan')||s.includes('relakan')) return {kata:"Aku udah merelakanmu,\nwalau hati ku masih\nbelum rela,\nkarena merelakan itu\nbukan berarti udah lupa,\ntapi udah capek berjuang\nsendirian.", judul:"Yang telah merelakan...", ajak:'komen "RELA" kalo lo juga lagi belajar merelakan', tema:'merelakan', video:'senja'};
   if(s.includes('allah')||s.includes('dunia')) return {kata:'Dunia memintaku untuk\nmenyerah, tetapi Allah berbisik\ndalam hatiku\n\nBertahanlah, jalani saja.\nAku bersamamu.', judul:"Dunia memintaku untuk menyerah...", ajak:'komen "BERTAHAN"', tema:'religi', video:'alam'};
-  return {kata:"Lagu '"+judul+"'\nngena banget.", judul:"Lagu ini ngena banget...", ajak:'komen judul lagu yang ngena di lo', tema:'umum', video:'laut'};
+  return {kata:"Lagu '"+judul+"'\nngena banget.\nTiap dengerin,\nlangsung keinget dia lagi,\ndan semua kenangan\nbalik lagi semua.", judul:"Lagu ini ngena banget...", ajak:'komen judul lagu yang ngena di lo', tema:'umum', video:'laut'};
 }
 const VIDEO_MAP={laut:'laut1', hujan:'hujan1', malam:'malam1', senja:'senja1', awan:'awan1', alam:'alam1', bintang:'bintang1'};
 function renderBgGrid(){ let grid=document.getElementById('bgGrid'); grid.innerHTML=''; BG_LIST.forEach(bg=>{ let div=document.createElement('div'); div.className='bgItem'+(bg.id==bgPilih?' active':''); div.innerHTML='<img src="'+bg.img+'"><span>'+bg.nama+'</span>'; div.onclick=()=>pilihBackground(bg.id); grid.appendChild(div); }); }
 function pilihBackground(id){
   bgPilih=id;
   let bg=BG_LIST.find(b=>b.id==id); if(!bg) return;
-  bgIsVideo=false; bgIsUpload=false;
-  // Kalau background dari upload video, pakai video. Kalau bukan, pakai foto!
+  bgIsVideo=false;
   if(bg.isVideo){
     bgIsVideo=true;
     bgVideoEl.src=bg.url; bgVideoEl.style.display='block'; bgImgEl.style.display='none';
     bgVideoEl.play().catch(()=>{});
   } else if(bg.isUploadImage){
-    bgIsVideo=false;
     bgImgEl.src=bg.url; bgImgEl.style.display='block'; bgVideoEl.style.display='none';
   } else {
     bgImgEl.src=bg.img; bgImgEl.style.display='block'; bgVideoEl.style.display='none';
-    // Preload foto gede buat download
     let pre=new Image(); pre.crossOrigin='anonymous'; pre.src=bg.img;
   }
   document.querySelectorAll('.bgItem').forEach((e,i)=>{ e.classList.toggle('active', BG_LIST[i].id==id); });
@@ -355,12 +369,25 @@ function uploadBackground(e){
   renderBgGrid(); pilihBackground(id);
   document.getElementById('uploadInfo').innerText='Ditambahkan: '+file.name;
 }
+// ===== PILIH UKURAN - INI FUNGSI BARU NYA! =====
+function pilihUkuran(u){
+  ukuranPilih=u;
+  document.querySelectorAll('.ukuranBtn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('ukuran-'+u).classList.add('active');
+  updatePreview();
+}
 function updatePreview(){
   let el=document.getElementById('kataTeks');
   let f=FONT_MAP[fontPilih];
   el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none';
   el.style.background='transparent'; el.style.padding='0'; el.style.borderRadius='0';
-  el.style.fontSize='24px';
+  // Ukuran dari pilihan lu, BUKAN auto lagi! Tapi kalau kata nya panjang banget, tetep dikecilin dikit biar muat.
+  let baseSize=UKURAN_MAP[ukuranPilih].preview;
+  let kata=el.innerText||'';
+  let lineCount=kata.split('\n').length;
+  if(lineCount>=8 && ukuranPilih!='kecil') baseSize=Math.max(18, baseSize-6);
+  else if(lineCount>=6 && ukuranPilih!='kecil') baseSize=Math.max(18, baseSize-4);
+  el.style.fontSize=baseSize+'px';
   if(stylePilih=='normal'){ el.style.textShadow='0 3px 12px rgba(0,0,0,.9)'; el.style.webkitTextStroke='0px'; }
   if(stylePilih=='outline'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='2px #fff'; }
   if(stylePilih=='stroke'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='3px #000'; }
@@ -383,13 +410,11 @@ function tampilkanHasil(hasil, judulLagu){
   document.getElementById('captionBox').innerText=caption;
   let videoKey=hasil.video||'laut'; let bgId=VIDEO_MAP[videoKey]||'laut1'; pilihBackground(bgId); updatePreview();
 }
-async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik lagu dulu.'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText='Belum ada API Key. Paste di atas dulu.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerText='Membuat kata...'; document.getElementById('kataTeks').innerText='Membuat kata...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText='Gagal: '+(hasil?hasil.error:'Gagal menyambung'); let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerText='Selesai. Tema: '+(hasil.tema||'-')+'.'; tampilkanHasil(hasil, inp); }
+async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik lagu dulu.'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText='Belum ada API Key. Paste di atas dulu.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerText='Membuat kata panjang...'; document.getElementById('kataTeks').innerText='Membuat kata...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText='Gagal: '+(hasil?hasil.error:'Gagal menyambung'); let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerText='Selesai. Tema: '+(hasil.tema||'-')+'. Ukuran: '+UKURAN_MAP[ukuranPilih].label; tampilkanHasil(hasil, inp); }
 async function acakKata(){ await isiAI(); }
 function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert('Deskripsi tersalin.')); }
 function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert('Judul tersalin.')); }
-// ===== GAMBAR BACKGROUND DENGAN EFEK ZOOM - PASTI KELUAR, GAK HITAM LAGI! =====
 function gambarBackgroundKenBurns(ctx, img, progress){
-  // progress 0 sampai 1, selama durasi video, zoom dari 1.0 ke 1.15 pelan-pelan
   let iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
   if(!iw||!ih) return false;
   let zoom=1.0 + progress*0.15;
@@ -408,7 +433,6 @@ async function downloadVideo(){
   let canvas=document.getElementById('recordCanvas'); let ctx=canvas.getContext('2d');
   let video=document.getElementById('bgVideo');
   let kata=fixKata(document.getElementById('kataTeks').innerText);
-  // Siapin gambar background
   let bg=BG_LIST.find(b=>b.id==bgPilih);
   let bgImg=new Image();
   bgImg.crossOrigin='anonymous';
@@ -431,7 +455,6 @@ async function downloadVideo(){
     let elapsed=Date.now()-start; let p=Math.min(100, Math.floor(elapsed/durasi*100)); fill.style.width=p+'%';
     let progress=elapsed/durasi;
     let bgOk=false;
-    // 1. Kalau upload video, pakai video asli
     if(bg && bg.isVideo){
       try{
         if(video.videoWidth>0 && video.readyState>=2){
@@ -442,20 +465,17 @@ async function downloadVideo(){
         }
       }catch(e){}
     }
-    // 2. Kalau bukan video, pakai FOTO + ZOOM PELAN - INI YANG PASTI KELUAR!
     if(!bgOk){
       if(bgImg.complete && bgImg.naturalWidth>0){
         bgOk=gambarBackgroundKenBurns(ctx, bgImg, progress);
       }
       if(!bgOk){
-        // 3. Kalau foto juga gagal, pakai foto di preview
         let previewImg=document.getElementById('bgImg');
         if(previewImg.complete && previewImg.naturalWidth>0){
           bgOk=gambarBackgroundKenBurns(ctx, previewImg, progress);
         }
       }
       if(!bgOk){
-        // 4. Terakhir, kalau semua gagal, pakai gradasi, JANGAN hitam polos!
         let g=ctx.createLinearGradient(0,0,0,1280);
         g.addColorStop(0,'#1a1a2e'); g.addColorStop(0.5,'#16213e'); g.addColorStop(1,'#0f3460');
         ctx.fillStyle=g; ctx.fillRect(0,0,720,1280);
@@ -465,18 +485,21 @@ async function downloadVideo(){
     ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center'; ctx.fillText('JANGANBOSEN', 360, 45);
     let f=FONT_MAP[fontPilih];
     let drawText=f.upper?kata.toUpperCase():kata;
-    let fsize=f.base;
+    // Ukuran dari pilihan lu! Kecil 36, Sedang 52, Besar 64, Jumbo 78 - tapi kalau kata nya panjang banget, tetep dikecilin dikit biar muat!
+    let baseCanvas=UKURAN_MAP[ukuranPilih].canvas;
+    let fsize=baseCanvas;
     let lines=[];
-    for(let trySize=fsize; trySize>=28; trySize-=2){
+    for(let trySize=fsize; trySize>=24; trySize-=2){
       ctx.font=f.canvas+' '+trySize+'px '+f.css;
       lines=wrapAllLines(ctx, drawText, 640);
       let maxW=0; lines.forEach(l=>{ maxW=Math.max(maxW, ctx.measureText(l).width); });
-      if(maxW<=640 && lines.length<=6){ fsize=trySize; break; }
+      if(maxW<=640 && lines.length<=10){ fsize=trySize; break; }
       fsize=trySize;
     }
     ctx.font=f.canvas+' '+fsize+'px '+f.css;
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    let lineH=fsize+12;
+    let lineH=fsize+10;
+    if(lines.length>=8) lineH=fsize+6;
     let totalH=lines.length*lineH;
     let startY=640-totalH/2;
     if(stylePilih=='kotak'||stylePilih=='kuning'){
