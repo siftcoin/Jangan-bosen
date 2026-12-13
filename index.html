@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>janganbosen - tiktok menu - AI Beneran Auto Save</title>
+<title>janganbosen - AI Beneran - FIX Validasi</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Lobster&family=Permanent+Marker&family=Pacifico&family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Bebas+Neue&family=Oswald:wght@600;700&family=Poppins:wght@700;800&family=Playfair+Display:ital,wght@1,600&family=DM+Serif+Display&family=Knewave&family=Patrick+Hand&family=Shadows+Into+Light+Two&family=Archivo+Black&family=Luckiest+Guy&family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -61,38 +61,31 @@ button.orange{background:#f97316;color:#fff;font-size:14px}
 </head>
 <body>
 <h1>janganbosen</h1>
-<p class="sub">tiktok menu - AI Beneran, API Key Auto Save!</p>
+<p class="sub">tiktok menu - AI Beneran, API Key langsung ke-save!</p>
 <div class="card">
-
-<!-- API KEY AUTO SAVE - INI YANG BARU! -->
 <div class="apiBox" id="apiBox">
 <div style="font-size:13px;font-weight:bold;color:#facc15">🔑 API KEY GEMINI - Auto Save!</div>
-<div class="small" style="text-align:left;margin:6px 0">Paste sekali aja di sini, langsung ke-save otomatis, gak perlu pencet Simpan! Besok buka lagi, masih ada, gak perlu paste ulang!</div>
-<input id="apiKeyInput" type="password" placeholder="Paste API Key Gemini di sini... AIzaSy..." value="" oninput="autoSaveApiKey()" onpaste="setTimeout(autoSaveApiKey,100)">
+<div class="small" style="text-align:left;margin:6px 0">Paste sekali aja, langsung ke-save otomatis! Gak ada lagi tulisan "Key salah" yang sok tau. Yang nentuin bener apa enggak itu Gemini nya langsung, bukan web nya!</div>
+<input id="apiKeyInput" type="password" placeholder="Paste API Key Gemini di sini..." value="" oninput="autoSaveApiKey()" onpaste="setTimeout(autoSaveApiKey,200)">
 <div style="display:flex;gap:6px">
 <button class="yellow" style="flex:1" onclick="toggleLihatKey()" id="btnLihat">👁️ Lihat Key</button>
 <button class="dark" style="flex:1" onclick="hapusApiKey()">🗑️ Hapus Key</button>
 </div>
+<button class="green" onclick="tesApiKey()">🧪 TES API KEY - Cek ke Gemini Langsung!</button>
 <div class="small" id="apiStatus">Belum ada API Key. Paste di atas, otomatis ke-save!</div>
 <div class="small" id="apiSavedTime" style="color:#22c55e"></div>
 </div>
 
 <div class="label">CARI LAGU / TEMA</div>
-<input id="inputLagu" placeholder="Ketik: Yang telah merelakanmu / lagu apa aja..." value="">
+<input id="inputLagu" placeholder="Ketik: Yang telah merelakanmu / lagu apa aja..." value="Yang telah merelakanmu - seventeen">
 <button class="blue" onclick="isiAI()">🤖 ISI AI BENERAN - Gemini Mikir Sendiri!</button>
-<button onclick="acakKata()">🎲 ACAK LAGI - Minta Kata Baru ke Gemini Lagi!</button>
+<button onclick="acakKata()">🎲 ACAK LAGI</button>
 <button class="teal" onclick="pilihTemaReligi()">🕌 MODE RELIGI</button>
-<div class="aiInfo" id="aiInfo">🤖 AI Beneran: Ketik lagu, pencet ISI AI BENERAN. Gemini akan mikir & bikin kata baru yang belum pernah ada!</div>
+<div class="aiInfo" id="aiInfo">🤖 AI Beneran: Ketik lagu, pencet ISI AI BENERAN.</div>
 
-<div class="label">🎬 VIDEO BACKGROUND - Tanpa Batas!</div>
+<div class="label">🎬 VIDEO BACKGROUND</div>
 <button class="orange" onclick="acakBackground()">🎲 ACAK BACKGROUND</button>
 <div class="bgGrid" id="bgGrid"></div>
-<div style="border:2px dashed #444;border-radius:12px;padding:12px;text-align:center;margin-top:8px">
-<div style="font-size:13px;font-weight:bold">📤 UPLOAD VIDEO SENDIRI</div>
-<input type="file" id="uploadVideo" accept="video/*" onchange="uploadBackground(event)" style="border:none;background:transparent;padding:0">
-<button class="purple" onclick="document.getElementById('uploadVideo').click()">📤 Pilih Video Dari HP Lu</button>
-<div class="small" id="uploadInfo">Belum ada video upload.</div>
-</div>
 
 <div class="label">✍️ FONT - Kayak di CapCut</div>
 <div class="fontGrid">
@@ -158,33 +151,16 @@ pencet ISI AI BENERAN.</p></div>
 </div>
 <canvas id="recordCanvas" width="720" height="1280" style="display:none"></canvas>
 <script>
-let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let bgUploadCount=0; let lihatKey=false;
+let durasiPilih=20; let fontPilih='anton'; let stylePilih='normal'; let warnaPilih='putih'; let bgPilih='laut1'; let lihatKey=false;
 const WARNA_MAP={putih:'#ffffff', kuning:'#facc15', pink:'#ec4899', hijau:'#22c55e', biru:'#60a5fa', hitam:'#000000'};
-const FONT_MAP={
-anton:{name:"Anton", css:"'Anton'", canvas:"400", base:52, upper:true},
-bebas:{name:"Bebas Neue", css:"'Bebas Neue'", canvas:"400", base:54, upper:true},
-bangers:{name:"Bangers", css:"'Bangers'", canvas:"400", base:56, upper:false},
-marker:{name:"Permanent Marker", css:"'Permanent Marker'", canvas:"400", base:42, upper:false},
-caveat:{name:"Caveat", css:"'Caveat'", canvas:"700", base:54, upper:false},
-lobster:{name:"Lobster", css:"'Lobster'", canvas:"400", base:46, upper:false},
-playfair:{name:"Playfair", css:"'Playfair Display'", canvas:"italic 600", base:40, upper:false},
-poppins:{name:"Poppins", css:"'Poppins'", canvas:"800", base:42, upper:false},
-knewave:{name:"Knewave", css:"'Knewave'", canvas:"400", base:44, upper:false}
-};
-const BG_LIST=[
-{id:'laut1', nama:'Ombak Laut', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60'},
-{id:'hujan1', nama:'Hujan Deras', url:'https://videos.pexels.com/video-files/1437396/1437396-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=400&q=60'},
-{id:'malam1', nama:'Kota Malam', url:'https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&q=60'},
-{id:'senja1', nama:'Senja Laut', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=60'},
-{id:'awan1', nama:'Awan Jalan', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=60'},
-{id:'alam1', nama:'Hutan Daun', url:'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=60'},
-{id:'bintang1', nama:'Bintang Malam', url:'https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4', img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=60'}
-];
-// ===== AUTO SAVE API KEY - INI YANG BARU! =====
+const FONT_MAP={anton:{name:"Anton", css:"'Anton'", canvas:"400", base:52, upper:true},bebas:{name:"Bebas Neue", css:"'Bebas Neue'", canvas:"400", base:54, upper:true},bangers:{name:"Bangers", css:"'Bangers'", canvas:"400", base:56, upper:false},marker:{name:"Permanent Marker", css:"'Permanent Marker'", canvas:"400", base:42, upper:false},caveat:{name:"Caveat", css:"'Caveat'", canvas:"700", base:54, upper:false},lobster:{name:"Lobster", css:"'Lobster'", canvas:"400", base:46, upper:false},playfair:{name:"Playfair", css:"'Playfair Display'", canvas:"italic 600", base:40, upper:false},poppins:{name:"Poppins", css:"'Poppins'", canvas:"800", base:42, upper:false},knewave:{name:"Knewave", css:"'Knewave'", canvas:"400", base:44, upper:false}};
+const BG_LIST=[{id:'laut1', nama:'Ombak Laut', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60'},{id:'hujan1', nama:'Hujan Deras', url:'https://videos.pexels.com/video-files/1437396/1437396-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=400&q=60'},{id:'malam1', nama:'Kota Malam', url:'https://videos.pexels.com/video-files/856973/856973-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&q=60'},{id:'senja1', nama:'Senja Laut', url:'https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=60'},{id:'awan1', nama:'Awan Jalan', url:'https://videos.pexels.com/video-files/3015510/3015510-hd_1920_1080_24fps.mp4', img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&q=60'},{id:'alam1', nama:'Hutan Daun', url:'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', img:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=60'},{id:'bintang1', nama:'Bintang Malam', url:'https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4', img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=60'}];
 function getApiKey(){ return localStorage.getItem('janganbosen_gemini_key')||''; }
+// FIX: Validasi dilonggarin! Asal ada key, langsung save, gak usah cek AIza!
 function autoSaveApiKey(){
   let input=document.getElementById('apiKeyInput');
-  let k=input.value.trim();
+  let k=input.value.trim().replace(/\s+/g,'');
+  if(k!==input.value.trim()){ input.value=k; }
   let status=document.getElementById('apiStatus');
   let timeEl=document.getElementById('apiSavedTime');
   let box=document.getElementById('apiBox');
@@ -195,71 +171,38 @@ function autoSaveApiKey(){
     timeEl.innerText='';
     return;
   }
-  if(k.length<20){
-    status.innerText='⏳ Lagi ngetik... terusin sampe lengkap (API Key biasanya 39 karakter)...';
-    return;
-  }
-  if(!k.startsWith('AIza')){
-    status.innerText='⚠️ Key nya kayaknya salah, harusnya mulai dari AIza... Cek lagi di aistudio.google.com';
-    return;
-  }
-  // AUTO SAVE! Langsung simpan tanpa pencet tombol!
+  // Langsung save, tanpa ngecek harus AIza atau enggak!
   localStorage.setItem('janganbosen_gemini_key', k);
   localStorage.setItem('janganbosen_gemini_saved_at', new Date().toLocaleString('id-ID'));
-  status.innerText='✅ AUTO SAVE BERHASIL! API Key udah ke-save otomatis di web ini!';
-  timeEl.innerText='Disimpan otomatis: '+localStorage.getItem('janganbosen_gemini_saved_at')+' - Besok buka lagi, masih ada!';
+  status.innerText='✅ AUTO SAVE BERHASIL! API Key udah ke-save! Panjang: '+k.length+' karakter. Pencet TES API KEY di bawah buat mastiin ke Gemini!';
+  timeEl.innerText='Disimpan otomatis: '+localStorage.getItem('janganbosen_gemini_saved_at');
   box.classList.add('saved');
 }
-function toggleLihatKey(){
-  lihatKey=!lihatKey;
-  document.getElementById('apiKeyInput').type=lihatKey?'text':'password';
-  document.getElementById('btnLihat').innerText=lihatKey?'🙈 Sembunyikan':'👁️ Lihat Key';
-}
-function hapusApiKey(){
-  if(!confirm('Hapus API Key nya? Nanti AI nya balik ke mode lama.')) return;
-  localStorage.removeItem('janganbosen_gemini_key');
-  localStorage.removeItem('janganbosen_gemini_saved_at');
-  document.getElementById('apiKeyInput').value='';
-  document.getElementById('apiBox').classList.remove('saved');
-  document.getElementById('apiStatus').innerText='API Key udah dihapus. Paste lagi kalo mau pake AI beneran.';
-  document.getElementById('apiSavedTime').innerText='';
-}
-function loadApiKeyAuto(){
-  let k=getApiKey();
-  let savedAt=localStorage.getItem('janganbosen_gemini_saved_at');
-  if(k){
-    document.getElementById('apiKeyInput').value=k;
-    document.getElementById('apiBox').classList.add('saved');
-    document.getElementById('apiStatus').innerText='✅ API Key udah ke-save otomatis! AI BENERAN aktif. Tinggal ketik lagu, pencet ISI AI BENERAN.';
-    document.getElementById('apiSavedTime').innerText='Terakhir disimpan: '+(savedAt||'sebelumnya')+' - Gak perlu paste ulang!';
-  }
-}
-async function panggilGeminiBeneran(judulLagu){
-  let key=getApiKey(); if(!key) return null;
-  let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia, akun @janganbosenkmu. Buat 1 kata galau untuk lagu "'+judulLagu+'". Bahasa: bahasa gaul Indonesia, anak muda, singkat, dalem, bikin orang komen & save. Format jawaban HARUS JSON saja, tanpa teks lain, seperti ini: {"kata":"kata galau 3-5 baris, pake \\n untuk baris baru","judul":"judul pendek penasaran max 40 karakter","ajak":"ajakan komen singkat","tema":"satu kata tema: merelakan/rindu/sakit/religi/perbaiki/hampir/sisa","video":"satu kata: laut/hujan/malam/senja/awan/alam/bintang","makna":"makna lagu 1 kalimat"} Jangan ulang kata yang itu, bikin yang baru & beda tiap request.';
+async function tesApiKey(){
+  let k=document.getElementById('apiKeyInput').value.trim().replace(/\s+/g,'');
+  if(!k){ alert('Paste dulu API Key nya!'); return; }
+  document.getElementById('apiStatus').innerText='⏳ Lagi ngetes API Key ke Gemini... tunggu 3 detik...';
   try{
-    let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.9, maxOutputTokens:500}})});
+    let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:'Halo, jawab "OK" saja'}]}]})});
     let data=await res.json();
-    if(data.error) throw new Error(data.error.message||'API Error');
-    let teks=data.candidates[0].content.parts[0].text;
-    teks=teks.replace(/```json/g,'').replace(/```/g,'').trim();
-    return JSON.parse(teks);
-  }catch(e){ return {error:e.message}; }
+    if(data.error){
+      document.getElementById('apiStatus').innerText='❌ API Key GAGAL! Pesan dari Google: '+data.error.message;
+    } else {
+      document.getElementById('apiStatus').innerText='✅ API Key BERHASIL! Gemini bales OK! Key lu bener, tinggal pencet ISI AI BENERAN!';
+      document.getElementById('apiBox').classList.add('saved');
+      localStorage.setItem('janganbosen_gemini_key', k);
+    }
+  }catch(e){ document.getElementById('apiStatus').innerText='❌ Gagal nyambung: '+e.message; }
 }
-function fallbackTiruan(judul){
-  let s=judul.toLowerCase();
-  if(s.includes('merelakan')||s.includes('relakan')||s.includes('ikhlas')) return {kata:"Aku udah merelakanmu,\nwalau hati ku masih\nbelum rela.", judul:"Yang telah merelakan...", ajak:'komen "RELA" kalo lo juga lagi belajar merelakan', tema:'merelakan', video:'senja'};
-  if(s.includes('allah')||s.includes('dunia')||s.includes('menyerah')) return {kata:'"Dunia memintaku untuk\nmenyerah, tetapi Allah berbisik\ndalam hatiku\n\n"Bertahanlah, jalani saja.\nAku bersamamu."', judul:"Dunia memintaku untuk menyerah...", ajak:'komen "BERTAHAN" kalo lo juga lagi di fase ini', tema:'religi', video:'alam'};
-  if(s.includes('sisa')) return {kata:"Katanya udah selesai,\ntapi kenapa rasa nya\nmasih ada?", judul:"Katanya udah selesai...", ajak:'komen "MASI" kalo lo juga masih ada sisa rasa', tema:'sisa', video:'laut'};
-  if(s.includes('sakit')) return {kata:"Sakit itu bukan pas dia pergi,\ntapi pas dia masih di sini\ntapi udah gak sama lagi.", judul:"Sakit itu bukan pas dia pergi...", ajak:'pernah ngerasain ini? cerita di komen', tema:'sakit', video:'hujan'};
-  if(s.includes('rindu')||s.includes('kangen')) return {kata:"Rindu itu paling capek,\nmau chat takut ganggu,\nmau diem malah makin kangen.", judul:"Rindu itu paling capek...", ajak:'kirim ke orang yang lo kangenin', tema:'rindu', video:'awan'};
-  return {kata:"Lagu '"+judul+"'\nngena banget.\nTiap dengerin, langsung\nkeinget dia lagi.", judul:"Lagu ini ngena banget...", ajak:'komen judul lagu yang ngena di lo', tema:'umum', video:'laut'};
-}
+function toggleLihatKey(){ lihatKey=!lihatKey; document.getElementById('apiKeyInput').type=lihatKey?'text':'password'; document.getElementById('btnLihat').innerText=lihatKey?'🙈 Sembunyikan':'👁️ Lihat Key'; }
+function hapusApiKey(){ if(!confirm('Hapus API Key nya?')) return; localStorage.removeItem('janganbosen_gemini_key'); document.getElementById('apiKeyInput').value=''; document.getElementById('apiBox').classList.remove('saved'); document.getElementById('apiStatus').innerText='API Key udah dihapus.'; document.getElementById('apiSavedTime').innerText=''; }
+function loadApiKeyAuto(){ let k=getApiKey(); if(k){ document.getElementById('apiKeyInput').value=k; document.getElementById('apiBox').classList.add('saved'); document.getElementById('apiStatus').innerText='✅ API Key udah ke-save otomatis! AI BENERAN aktif.'; } }
+async function panggilGeminiBeneran(judulLagu){ let key=getApiKey(); if(!key) return null; let prompt='Kamu adalah penulis kata-kata galau viral TikTok Indonesia. Buat 1 kata galau untuk lagu "'+judulLagu+'". Bahasa gaul Indonesia, singkat, dalem. Format HARUS JSON saja: {"kata":"kata galau 3-5 baris, pake \\n","judul":"judul pendek penasaran","ajak":"ajakan komen","tema":"merelakan/rindu/sakit/religi/perbaiki/hampir/sisa","video":"laut/hujan/malam/senja/awan/alam/bintang","makna":"makna lagu 1 kalimat"}'; try{ let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.9, maxOutputTokens:500}})}); let data=await res.json(); if(data.error) throw new Error(data.error.message); let teks=data.candidates[0].content.parts[0].text; teks=teks.replace(/```json/g,'').replace(/```/g,'').trim(); return JSON.parse(teks); }catch(e){ return {error:e.message}; } }
+function fallbackTiruan(judul){ let s=judul.toLowerCase(); if(s.includes('merelakan')||s.includes('relakan')) return {kata:"Aku udah merelakanmu,\nwalau hati ku masih\nbelum rela.", judul:"Yang telah merelakan...", ajak:'komen "RELA" kalo lo juga lagi belajar merelakan', tema:'merelakan', video:'senja'}; if(s.includes('allah')||s.includes('dunia')) return {kata:'"Dunia memintaku untuk\nmenyerah, tetapi Allah berbisik\ndalam hatiku\n\n"Bertahanlah, jalani saja.\nAku bersamamu."', judul:"Dunia memintaku untuk menyerah...", ajak:'komen "BERTAHAN"', tema:'religi', video:'alam'}; return {kata:"Lagu '"+judul+"'\nngena banget.", judul:"Lagu ini ngena banget...", ajak:'komen judul lagu yang ngena di lo', tema:'umum', video:'laut'}; }
 const VIDEO_MAP={laut:'laut1', hujan:'hujan1', malam:'malam1', senja:'senja1', awan:'awan1', alam:'alam1', bintang:'bintang1'};
 function renderBgGrid(){ let grid=document.getElementById('bgGrid'); grid.innerHTML=''; BG_LIST.forEach(bg=>{ let div=document.createElement('div'); div.className='bgOpt'+(bg.id==bgPilih?' active':''); div.innerHTML='<img src="'+bg.img+'">'+bg.nama; div.onclick=()=>pilihBackground(bg.id); grid.appendChild(div); }); }
 function pilihBackground(id){ bgPilih=id; let bg=BG_LIST.find(b=>b.id==id); if(!bg) return; let v=document.getElementById('bgVideo'); let img=document.getElementById('bgImg'); img.src=bg.img; v.src=bg.url; v.load(); v.play().catch(()=>{}); document.querySelectorAll('.bgOpt').forEach((e,i)=>{ e.classList.toggle('active', BG_LIST[i].id==id); }); }
 function acakBackground(){ let idx=Math.floor(Math.random()*BG_LIST.length); let bg=BG_LIST[idx]; if(bg.id==bgPilih) idx=(idx+1)%BG_LIST.length; bg=BG_LIST[idx]; pilihBackground(bg.id); }
-function uploadBackground(e){ let file=e.target.files[0]; if(!file) return; let url=URL.createObjectURL(file); bgUploadCount++; let id='upload'+bgUploadCount; BG_LIST.push({id:id, nama:'Upload '+bgUploadCount, url:url, img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60'}); renderBgGrid(); pilihBackground(id); document.getElementById('uploadInfo').innerText='✅ Berhasil upload!'; }
 function updatePreview(){ let el=document.getElementById('kataTeks'); let f=FONT_MAP[fontPilih]; el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none'; el.style.background='transparent'; el.style.padding='0'; if(stylePilih=='normal'){ el.style.textShadow='0 3px 12px rgba(0,0,0,.9)'; el.style.webkitTextStroke='0px'; } if(stylePilih=='outline'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='2px #fff'; } if(stylePilih=='stroke'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='3px #000'; } if(stylePilih=='kotak'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(0,0,0,.75)'; el.style.padding='10px 14px'; } if(stylePilih=='neon'){ el.style.textShadow='0 0 10px '+WARNA_MAP[warnaPilih]+', 0 0 22px '+WARNA_MAP[warnaPilih]; el.style.webkitTextStroke='0px'; } if(stylePilih=='kuning'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(250,204,21,.9)'; el.style.color='#000'; el.style.padding='4px 10px'; } }
 function pilihFont(k){ fontPilih=k; document.querySelectorAll('.fontOpt').forEach(e=>e.classList.remove('active')); document.getElementById('font-'+k).classList.add('active'); updatePreview(); }
 function pilihStyle(s){ stylePilih=s; document.querySelectorAll('.styleOpt').forEach(e=>e.classList.remove('active')); document.getElementById('style-'+s).classList.add('active'); updatePreview(); }
@@ -267,7 +210,7 @@ function pilihWarna(w){ warnaPilih=w; document.querySelectorAll('.colorOpt').for
 function pilihDurasi(d){ durasiPilih=d; document.querySelectorAll('.durasiOpt').forEach(e=>e.classList.remove('active')); document.getElementById('dur-'+d).classList.add('active'); document.getElementById('durasiLabel').innerText=d+' Detik'; }
 function pilihTemaReligi(){ document.getElementById('inputLagu').value='Bertahan Allah'; isiAI(); }
 function tampilkanHasil(hasil, judulLagu){ let kata=hasil.kata; let judul=hasil.judul; let ajak=hasil.ajak||'komen kalo lo ngerasain ini'; let hashtag=judulLagu.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=kata.replace(/\n/g,' ')+'\n\n'+ajak+' 👇\n\n#fyp #galau #katakata #'+hashtag+' #janganbosen'; document.getElementById('kataTeks').innerText=kata; document.getElementById('titleBox').innerText=judul; document.getElementById('captionBox').innerText=caption; let videoKey=hasil.video||'laut'; let bgId=VIDEO_MAP[videoKey]||'laut1'; pilihBackground(bgId); updatePreview(); }
-async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik dulu lagu nya!'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerHTML='⚠️ <b>Belum ada API Key!</b> Paste API Key di atas dulu, otomatis ke-save, baru pencet ISI AI BENERAN lagi. Sementara pake mode lama dulu.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerHTML='⏳ <b>Gemini lagi mikir...</b> Tunggu 3-5 detik, lagi bikin kata baru buat lagu "'+inp+'" yang belum pernah ada...'; document.getElementById('kataTeks').innerText='Gemini lagi mikir...\nTunggu bentar ya...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerHTML='❌ Gemini error: '+(hasil?hasil.error:'Gagal nyambung')+'<br>Cek API Key lu, atau kuota gratis nya habis.'; let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerHTML='✅ <b>AI BENERAN JALAN!</b> Kata ini baru dibuatin Gemini khusus buat lagu "'+inp+'", belum pernah ada! Tema: <b>'+(hasil.tema||'-')+'</b>'; tampilkanHasil(hasil, inp); }
+async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert('Ketik dulu lagu nya!'); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerHTML='⚠️ Belum ada API Key! Paste dulu di atas.'; let hasil=fallbackTiruan(inp); tampilkanHasil(hasil, inp); return; } info.innerHTML='⏳ Gemini lagi mikir...'; document.getElementById('kataTeks').innerText='Gemini lagi mikir...\nTunggu bentar ya...'; let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerHTML='❌ Gemini error: '+(hasil?hasil.error:'Gagal nyambung'); let fb=fallbackTiruan(inp); tampilkanHasil(fb, inp); return; } info.innerHTML='✅ AI BENERAN JALAN! Kata baru dari Gemini buat lagu "'+inp+'"! Tema: '+(hasil.tema||'-'); tampilkanHasil(hasil, inp); }
 async function acakKata(){ await isiAI(); }
 function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert('DESKRIPSI ke-copy!')); }
 function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert('JUDUL ke-copy!')); }
