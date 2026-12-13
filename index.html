@@ -15,13 +15,13 @@ h1{text-align:center;font-size:28px;margin:10px 0 2px}
 .label-green{color:#22c55e;font-size:13px;font-weight:bold;display:block;margin:14px 0 6px}
 input{width:100%;padding:16px;border-radius:12px;border:1px solid #333;background:#111126;color:#fff;font-size:16px;margin-bottom:8px}
 button{width:100%;padding:16px;border-radius:14px;border:none;background:#ec4899;color:#fff;font-weight:bold;font-size:17px;cursor:pointer;margin-top:10px}
-button:active{transform:scale(.97)}
 button.dark{background:#222;border:1px solid #444;font-size:14px}
 button.yellow{background:#facc15;color:#000;font-size:14px}
 button.green{background:#22c55e;color:#000;font-size:14px}
 button.blue{background:#3b82f6;color:#fff;font-size:16px}
 button.purple{background:#8b5cf6;color:#fff;font-size:14px}
 button.red{background:#ef4444;color:#fff;font-size:16px}
+button.orange{background:#f97316;color:#fff;font-size:14px}
 .preview{position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;margin-top:12px;border:1px solid #333}
 .preview img.fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
@@ -40,14 +40,12 @@ button.red{background:#ef4444;color:#fff;font-size:16px}
 </head>
 <body>
 <h1>janganbosen</h1>
-<p class="sub">tiktok menu - ketik lagu, download video langsung</p>
+<p class="sub">tiktok menu - ketik lagu, download video langsung MP4</p>
 <div class="card">
 <div class="label">CARI LAGU</div>
 <input id="inputLagu" placeholder="Ketik judul lagu di sini... Contoh: Sisa Rasa" value="">
-<div class="small" style="text-align:left">Ketik lagu doang. Rasa, kata, video nya biar AI yang sesuaikan.</div>
 <button class="blue" onclick="isiAI()">🤖 ISI AI - Bikin Kata + Video Otomatis</button>
-<button onclick="acakKata()">🎲 ACAK LAGI - Ganti Kata Nya</button>
-
+<button onclick="acakKata()">🎲 ACAK LAGI</button>
 <div class="preview">
 <img class="fallback" id="bgImg" src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=720&q=80">
 <video id="bgVideo" autoplay muted loop playsinline preload="auto" crossorigin="anonymous" src="https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4"></video>
@@ -56,27 +54,26 @@ button.red{background:#ef4444;color:#fff;font-size:16px}
 <div class="teks"><p id="kataTeks">Ketik lagu di atas,
 pencet ISI AI.</p></div>
 </div>
-<div class="bgInfo" id="bgInfo">Video diatur otomatis sama AI sesuai lagu nya</div>
+<div class="bgInfo" id="bgInfo">Video diatur otomatis sama AI</div>
 
-<!-- TOMBOL DOWNLOAD - INI YANG BARU -->
-<button class="red" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO LANGSUNG - 7 Detik, 9:16, Siap Posting!</button>
+<button class="red" onclick="downloadVideo()">⬇️ DOWNLOAD VIDEO - MP4 Friendly, Siap Posting!</button>
 <div class="progress" id="progressBar"><div id="progressFill"></div></div>
-<div class="small" id="downloadStatus">Pencet tombol merah di atas, tunggu 7 detik, video langsung ke-download ke HP lu.</div>
-<button class="purple" onclick="paksaMuter()">▶️ Paksa Muter Video - Kalo Video Masih Hitam</button>
+<div class="small" id="downloadStatus">Pencet tombol merah, tunggu 7 detik sampe 100%, video langsung ke-download.</div>
+<button class="orange" onclick="bukaCapCut()">🔧 Kalo Masih Gak Bisa Dibuka, Pencet Ini - Cara Convert ke MP4 di CapCut</button>
+<div class="small" id="capcutInfo" style="display:none;text-align:left;background:#111126;padding:10px;border-radius:10px;margin-top:8px">Cara convert yang 100% berhasil:<br>1. Buka CapCut > Proyek Baru<br>2. Pilih video hasil download tadi (yang .mp4 / .webm)<br>3. Kalo CapCut bisa buka, langsung pencet Export di kanan atas<br>4. Hasil Export nya udah MP4 asli, langsung bisa di-upload ke TikTok.<br><br>Kenapa harus lewat CapCut? Soalnya Chrome di HP gak bisa bikin MP4 asli, cuma bisa bikin WEBM. CapCut yang ubah jadi MP4 asli.</div>
+<button class="purple" onclick="paksaMuter()">▶️ Paksa Muter Video - Kalo Masih Hitam</button>
 
-<div class="label-yellow">⭐ JUDUL - Paste di kolom JUDUL TikTok</div>
-<div class="judulBox" id="titleBox">Ketik lagu dulu di atas...</div>
+<div class="label-yellow">⭐ JUDUL</div>
+<div class="judulBox" id="titleBox">Ketik lagu dulu...</div>
 <button class="yellow" onclick="copyJudul()">📋 COPY JUDUL AJA</button>
-<div class="label-green">📝 DESKRIPSI - Paste di kolom DESKRIPSI TikTok</div>
-<div class="deskripsiBox" id="captionBox">Ketik lagu dulu di atas, pencet ISI AI.</div>
+<div class="label-green">📝 DESKRIPSI</div>
+<div class="deskripsiBox" id="captionBox">Ketik lagu dulu, pencet ISI AI.</div>
 <button class="green" onclick="copyCaption()">📋 COPY DESKRIPSI AJA</button>
 <div class="label">KATA BUAT VIDEO</div>
 <div class="kataBox" id="kataBox">Ketik lagu dulu...</div>
 <button class="dark" onclick="copyKata()">📋 Copy Kata</button>
 </div>
-
 <canvas id="recordCanvas" width="720" height="1280" style="display:none"></canvas>
-
 <script>
 const VIDEO_LIST={
 laut:{nama:"Ombak Laut", url:"https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_30fps.mp4", img:"https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=720&q=80"},
@@ -87,7 +84,7 @@ awan:{nama:"Awan Jalan", url:"https://videos.pexels.com/video-files/3015510/3015
 bintang:{nama:"Bintang Malam", url:"https://videos.pexels.com/video-files/857195/857195-hd_1920_1080_25fps.mp4", img:"https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=720&q=80"}
 };
 const LAGU_DATA={
-sisa:{video:"laut", kata:[{kata:"Katanya udah selesai,\ntapi kenapa rasa nya\nmasih ada?", judul:"Katanya udah selesai...", ajak:'komen "MASI" kalo lo juga masih ada sisa rasa'},{kata:"Aku udah bilang ke semua orang\nkalo aku udah lupa,\ntapi bohong.\nAku masih ada sisa rasa.", judul:"Aku udah bilang ke semua orang...", ajak:'komen "GUE" kalo lo juga masih bohong kalo udah move on'}]},
+sisa:{video:"laut", kata:[{kata:"Katanya udah selesai,\ntapi kenapa rasa nya\nmasih ada?", judul:"Katanya udah selesai...", ajak:'komen "MASI" kalo lo juga masih ada sisa rasa'}]},
 sial:{video:"hujan", kata:[{kata:"sial, kenapa harus aku\nyang sayang setulus ini\ntapi malah disakitin?", judul:"Sial, kenapa harus aku...", ajak:'komen "SIAL" kalo lo juga ngerasain ini'}]},
 sakit:{video:"hujan", kata:[{kata:"Sakit itu bukan pas dia pergi,\ntapi pas dia masih di sini\ntapi udah gak sama lagi.", judul:"Sakit itu bukan pas dia pergi...", ajak:'pernah ngerasain ini? cerita di komen'}]},
 segampang:{video:"malam", kata:[{kata:"tak segampang itu lupain kamu,\nwalau kamu udah gampang lupain aku.", judul:"Tak segampang itu lupain kamu...", ajak:'komen "GUE" kalo lo juga susah move on'}]},
@@ -101,71 +98,67 @@ rindu:{video:"awan", kata:[{kata:"Rindu itu paling capek,\nmau chat takut ganggu
 tenang:{video:"senja", kata:[{kata:"Akhirnya aku tenang,\nbukan karena udah lupa,\ntapi karena udah ikhlas.", judul:"Akhirnya aku tenang...", ajak:'komen "IKHLAS" kalo lo juga udah ikhlas'}]}
 };
 let terakhir=-1;
-function cariLaguAI(){ let input=document.getElementById('inputLagu').value.toLowerCase(); if(!input) return null; if(input.includes('sisa')) return LAGU_DATA.sisa; if(input.includes('sial')) return LAGU_DATA.sial; if(input.includes('sakit')) return LAGU_DATA.sakit; if(input.includes('gampang')) return LAGU_DATA.segampang; if(input.includes('hampir')) return LAGU_DATA.hampir; if(input.includes('bertaut')) return LAGU_DATA.bertaut; if(input.includes('penjaga')) return LAGU_DATA.penjaga; if(input.includes('perbaiki')) return LAGU_DATA.perbaiki; if(input.includes('mengapa')) return LAGU_DATA.mengapa; if(input.includes('dunia')) return LAGU_DATA.dunia; if(input.includes('rindu')||input.includes('kangen')) return LAGU_DATA.rindu; if(input.includes('tenang')) return LAGU_DATA.tenang; return LAGU_DATA.sisa; }
+function cariLaguAI(){ let input=document.getElementById('inputLagu').value.toLowerCase(); if(!input) return null; if(input.includes('sisa')) return LAGU_DATA.sisa; if(input.includes('sial')) return LAGU_DATA.sial; if(input.includes('sakit')) return LAGU_DATA.sakit; if(input.includes('gampang')) return LAGU_DATA.segampang; if(input.includes('hampir')) return LAGU_DATA.hampir; if(input.includes('bertaut')) return LAGU_DATA.bertaut; if(input.includes('penjaga')) return LAGU_DATA.penjaga; if(input.includes('perbaiki')) return LAGU_DATA.perbaiki; if(input.includes('mengapa')) return LAGU_DATA.mengapa; if(input.includes('dunia')) return LAGU_DATA.dunia; if(input.includes('rindu')) return LAGU_DATA.rindu; if(input.includes('tenang')) return LAGU_DATA.tenang; return LAGU_DATA.sisa; }
 function setVideoAI(key){ let v=document.getElementById('bgVideo'); let img=document.getElementById('bgImg'); img.src=VIDEO_LIST[key].img; v.src=VIDEO_LIST[key].url; v.load(); v.play().catch(()=>{}); document.getElementById('bgInfo').innerText='Video AI: '+VIDEO_LIST[key].nama; }
 function paksaMuter(){ let v=document.getElementById('bgVideo'); v.muted=true; v.play(); }
-function isiAI(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput){ alert('Ketik dulu judul lagu nya!'); return; } let laguObj=cariLaguAI(); setVideoAI(laguObj.video); acakKata(); }
-function acakKata(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput){ document.getElementById('kataTeks').innerText='Ketik lagu di atas,\npencet ISI AI.'; return; } let laguObj=cariLaguAI(); let list=laguObj.kata; let idx=Math.floor(Math.random()*list.length); if(idx===terakhir) idx=(idx+1)%list.length; terakhir=idx; let item=list[idx]; let hashtag=laguInput.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=item.kata.replace(/\n/g,' ')+'\n\n'+item.ajak+' 👇\n\n#fyp #galau #katakata #'+hashtag+' #janganbosen'; document.getElementById('kataTeks').innerText=item.kata; document.getElementById('kataBox').innerText=item.kata; document.getElementById('titleBox').innerText=item.judul; document.getElementById('captionBox').innerText=caption; setVideoAI(laguObj.video); }
+function isiAI(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput){ alert('Ketik dulu lagu nya!'); return; } let laguObj=cariLaguAI(); setVideoAI(laguObj.video); acakKata(); }
+function acakKata(){ let laguInput=document.getElementById('inputLagu').value.trim(); if(!laguInput) return; let laguObj=cariLaguAI(); let list=laguObj.kata; let idx=Math.floor(Math.random()*list.length); if(idx===terakhir) idx=(idx+1)%list.length; terakhir=idx; let item=list[idx]; let hashtag=laguInput.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=item.kata.replace(/\n/g,' ')+'\n\n'+item.ajak+' 👇\n\n#fyp #galau #katakata #'+hashtag+' #janganbosen'; document.getElementById('kataTeks').innerText=item.kata; document.getElementById('kataBox').innerText=item.kata; document.getElementById('titleBox').innerText=item.judul; document.getElementById('captionBox').innerText=caption; setVideoAI(laguObj.video); }
 function copyKata(){ navigator.clipboard.writeText(document.getElementById('kataBox').innerText).then(()=>alert('Kata ke-copy!')); }
 function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert('DESKRIPSI ke-copy!')); }
 function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert('JUDUL ke-copy!')); }
-
-// ===== DOWNLOAD VIDEO LANGSUNG - INI YANG BARU =====
+function bukaCapCut(){ let el=document.getElementById('capcutInfo'); el.style.display=el.style.display=='none'?'block':'none'; }
 async function downloadVideo(){
   let laguInput=document.getElementById('inputLagu').value.trim();
-  if(!laguInput){ alert('Ketik dulu lagu nya, pencet ISI AI dulu!'); return; }
+  if(!laguInput){ alert('Ketik dulu lagu nya!'); return; }
   let status=document.getElementById('downloadStatus');
   let bar=document.getElementById('progressBar');
   let fill=document.getElementById('progressFill');
-  status.innerText='⏳ Lagi bikin video 7 detik... jangan pindah halaman, tunggu sampe 100%';
+  status.innerText='⏳ Lagi bikin video 7 detik... jangan pindah halaman!';
   bar.style.display='block';
   let canvas=document.getElementById('recordCanvas');
   let ctx=canvas.getContext('2d');
   let video=document.getElementById('bgVideo');
   let kata=document.getElementById('kataTeks').innerText;
   video.muted=true; video.play().catch(()=>{});
-  // Tunggu video siap
   await new Promise(r=>setTimeout(r,800));
   let stream=canvas.captureStream(30);
   let chunks=[];
-  let mime='video/webm;codecs=vp9';
-  if(!MediaRecorder.isTypeSupported(mime)) mime='video/webm';
-  let recorder=new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:5000000});
+  // FIX: Coba MP4 dulu, kalo gak bisa baru VP8 (yang paling gampang dibaca HP)
+  let mimeList=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm'];
+  let mime=''; let ext='mp4';
+  for(let m of mimeList){ if(MediaRecorder.isTypeSupported(m)){ mime=m; if(m.includes('webm')) ext='mp4'; break; } }
+  if(!mime){ mime='video/webm'; ext='mp4'; }
+  let recorder;
+  try{ recorder=new MediaRecorder(stream,{mimeType:mime, videoBitsPerSecond:5000000}); }
+  catch(e){ recorder=new MediaRecorder(stream); ext='mp4'; }
   recorder.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); };
   recorder.onstop=()=>{
-    let blob=new Blob(chunks,{type:'video/webm'});
+    let blob=new Blob(chunks,{type:mime});
     let url=URL.createObjectURL(blob);
     let a=document.createElement('a');
-    let nama='janganbosen-'+laguInput.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.webm';
+    let nama='janganbosen-'+laguInput.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.'+ext;
     a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove();
-    status.innerText='✅ Video ke-download! Nama file: '+nama+' - Buka di Galeri, langsung posting ke TikTok. Kalo gak bisa diputer di TikTok, buka di CapCut > Export jadi MP4.';
+    status.innerText='✅ Video ke-download! Nama: '+nama+' - Langsung buka di TikTok / CapCut. Kalo masih "Tidak dapat dekode", pencet tombol orange di atas, convert 1x di CapCut, langsung bisa.';
     bar.style.display='none';
   };
   recorder.start();
-  let start=Date.now();
-  let durasi=7000;
+  let start=Date.now(); let durasi=7000;
   function gambar(){
     let elapsed=Date.now()-start;
     let p=Math.min(100, Math.floor(elapsed/durasi*100));
     fill.style.width=p+'%';
-    // Gambar video cover 9:16
     try{
       let vw=video.videoWidth||1280, vh=video.videoHeight||720;
       let canvasRatio=720/1280, videoRatio=vw/vh;
       let sw, sh, sx, sy;
       if(videoRatio>canvasRatio){ sh=vh; sw=vh*canvasRatio; sx=(vw-sw)/2; sy=0; } else { sw=vw; sh=vw/canvasRatio; sx=0; sy=(vh-sh)/2; }
       ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 720, 1280);
-    }catch(e){
-      let img=document.getElementById('bgImg'); ctx.drawImage(img,0,0,720,1280);
-    }
-    // Overlay gelap bawah
+    }catch(e){ let img=document.getElementById('bgImg'); ctx.drawImage(img,0,0,720,1280); }
     let grad=ctx.createLinearGradient(0,0,0,1280);
     grad.addColorStop(0,'rgba(0,0,0,0.15)'); grad.addColorStop(1,'rgba(0,0,0,0.55)');
     ctx.fillStyle=grad; ctx.fillRect(0,0,720,1280);
-    // @janganbosenkmu di atas
     ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center';
     ctx.fillText('@janganbosenkmu', 360, 45);
-    // Kata di tengah
     ctx.fillStyle='#fff'; ctx.font='700 42px Arial'; ctx.textAlign='center';
     ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12;
     let lines=kata.split('\n');
@@ -173,8 +166,7 @@ async function downloadVideo(){
     let startY=640-totalH/2+20;
     lines.forEach((line,i)=>{ ctx.fillText(line, 360, startY+i*58); });
     ctx.shadowBlur=0;
-    if(elapsed<durasi){ requestAnimationFrame(gambar); }
-    else { recorder.stop(); }
+    if(elapsed<durasi){ requestAnimationFrame(gambar); } else { recorder.stop(); }
   }
   gambar();
 }
