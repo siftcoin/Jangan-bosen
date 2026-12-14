@@ -55,7 +55,7 @@ button.ghost{background:transparent;color:#aaa;border:none;padding:8px;font-size
 .preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .preview .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1),rgba(0,0,0,.55))}
 .preview .top{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:11px;color:#ddd;font-family:'Archivo Black';letter-spacing:1px}
-.preview .teks{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px 24px}
+.preview .teks{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px 24px;overflow:hidden}
 .preview .teks p{font-size:22px;line-height:1.5;margin:0;font-weight:700;white-space:pre-wrap;word-break:break-word}
 .chipGrid{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:9px 12px;border-radius:999px;background:#141414;border:1px solid #262626;font-size:12px;cursor:pointer;color:#ccc}
@@ -280,7 +280,7 @@ async function callAI(prompt, key){
     let lastErr='';
     for(let model of ai.models){
       try{
-        let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:800}})});
+        let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:2000}})});
         let data=await res.json();
         if(data.error) throw new Error(data.error.message);
         return {teks:data.candidates[0].content.parts[0].text, model:model};
@@ -297,7 +297,7 @@ async function callAI(prompt, key){
     let lastErr='';
     for(let model of ai.models){
       try{
-        let res=await fetch(baseUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:800})});
+        let res=await fetch(baseUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:2000})});
         let data=await res.json();
         if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
         return {teks:data.choices[0].message.content, model:model};
@@ -309,7 +309,7 @@ async function callAI(prompt, key){
     let lastErr='';
     for(let model of ai.models){
       try{
-        let res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:800,messages:[{role:'user',content:prompt}]})});
+        let res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:2000,messages:[{role:'user',content:prompt}]})});
         let data=await res.json();
         if(data.error) throw new Error(data.error.message);
         return {teks:data.content[0].text, model:model};
@@ -321,7 +321,7 @@ async function callAI(prompt, key){
     let lastErr='';
     for(let model of ai.models){
       try{
-        let res=await fetch('https://api.cohere.com/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,message:prompt,temperature:0.9,max_tokens:800})});
+        let res=await fetch('https://api.cohere.com/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,message:prompt,temperature:0.9,max_tokens:2000})});
         let data=await res.json();
         if(data.error) throw new Error(data.error.message);
         return {teks:data.text, model:model};
@@ -361,7 +361,7 @@ function parseGeminiJSON(teks){
     if(kata) return { kata: fixKata(kata), judul: fixKata(ambil('judul')) || 'Lagu ini ngena banget...', ajak: fixKata(ambil('ajak')) || 'komen kalo lo ngerasain ini', tema:'umum', video:'laut' };
   }catch(e3){}
   let mentah = String(teks||'').replace(/```json/gi,'').replace(/```/g,'').replace(/["{}]/g,'').trim();
-  if(mentah.length > 10) return { kata: fixKata(mentah.slice(0,500)), judul:'Lagu ini ngena banget...', ajak:'komen kalo lo ngerasain ini', tema:'umum', video:'laut' };
+  if(mentah.length > 10) return { kata: fixKata(mentah.slice(0,1000)), judul:'Lagu ini ngena banget...', ajak:'komen kalo lo ngerasain ini', tema:'umum', video:'laut' };
   throw new Error('JSON rusak dari AI');
 }
 function renderFontGrid(){ let grid=document.getElementById('fontGrid'); grid.innerHTML=''; Object.keys(FONT_MAP).forEach(key=>{ let f=FONT_MAP[key]; let div=document.createElement('div'); div.className='fontChip'+(key==fontPilih?' active':''); div.style.fontFamily=f.css; div.innerText=f.name; div.onclick=()=>pilihFont(key); grid.appendChild(div); }); }
@@ -375,7 +375,30 @@ function pilihBackground(id){ bgPilih=id; let bg=BG_LIST.find(b=>b.id==id); if(!
 function acakBackground(){ let idx=Math.floor(Math.random()*BG_LIST.length); let bg=BG_LIST[idx]; if(bg.id==bgPilih) idx=(idx+1)%BG_LIST.length; bg=BG_LIST[idx]; pilihBackground(bg.id); }
 function uploadBackground(e){ let file=e.target.files[0]; if(!file) return; let url=URL.createObjectURL(file); bgUploadCount++; let isVid=file.type.startsWith('video'); let id='upload'+bgUploadCount; BG_LIST.push({id:id,nama:'Upload '+bgUploadCount,namaEN:'Upload '+bgUploadCount,url:url,img:isVid?'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=60':url,isVideo:isVid,isUploadImage:!isVid}); renderBgGrid(); pilihBackground(id); document.getElementById('uploadInfo').innerText=(uiLang==='en'?'Added: ':'Ditambahkan: ')+file.name; }
 function pilihUkuran(u){ ukuranPilih=u; document.querySelectorAll('.ukuranBtn').forEach(e=>e.classList.remove('active')); document.getElementById('ukuran-'+u).classList.add('active'); updatePreview(); }
-function updatePreview(){ let el=document.getElementById('kataTeks'); let f=FONT_MAP[fontPilih]; el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none'; el.style.background='transparent'; el.style.padding='0'; let baseSize=UKURAN_MAP[ukuranPilih].preview; let kata=el.innerText||''; let lineCount=kata.split('\n').length; if(lineCount>=8 && ukuranPilih!='kecil') baseSize=Math.max(18,baseSize-6); else if(lineCount>=6 && ukuranPilih!='kecil') baseSize=Math.max(18,baseSize-4); el.style.fontSize=baseSize+'px'; if(stylePilih=='normal'){ el.style.textShadow='0 3px 12px rgba(0,0,0,.9)'; el.style.webkitTextStroke='0px'; } if(stylePilih=='outline'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='2px #fff'; } if(stylePilih=='stroke'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='3px #000'; } if(stylePilih=='kotak'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(0,0,0,.75)'; el.style.padding='10px 14px'; el.style.borderRadius='10px'; } if(stylePilih=='neon'){ el.style.textShadow='0 0 10px '+WARNA_MAP[warnaPilih]+', 0 0 22px '+WARNA_MAP[warnaPilih]; el.style.webkitTextStroke='0px'; } if(stylePilih=='kuning'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(250,204,21,.9)'; el.style.color='#000'; el.style.padding='4px 10px'; el.style.borderRadius='6px'; } }
+function updatePreview(){
+  let el=document.getElementById('kataTeks');
+  let f=FONT_MAP[fontPilih];
+  el.style.fontFamily=f.css; el.style.color=WARNA_MAP[warnaPilih]; el.style.textTransform=f.upper?'uppercase':'none'; el.style.background='transparent'; el.style.padding='0';
+  let baseSize=UKURAN_MAP[ukuranPilih].preview;
+  let kata=el.innerText||'';
+  let lineCount=kata.split('\n').length;
+  let charCount=kata.length;
+  // AUTO-SHRINK BARU - biar kata panjang ga kepotong
+  if(charCount>350) baseSize=16;
+  else if(charCount>280) baseSize=Math.min(baseSize,18);
+  else if(charCount>220) baseSize=Math.min(baseSize,20);
+  else if(lineCount>=8) baseSize=Math.max(16,baseSize-8);
+  else if(lineCount>=6) baseSize=Math.max(16,baseSize-6);
+  else if(lineCount>=4) baseSize=Math.max(18,baseSize-3);
+  el.style.fontSize=baseSize+'px';
+  el.style.lineHeight='1.45';
+  if(stylePilih=='normal'){ el.style.textShadow='0 3px 12px rgba(0,0,0,.9)'; el.style.webkitTextStroke='0px'; }
+  if(stylePilih=='outline'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='2px #fff'; }
+  if(stylePilih=='stroke'){ el.style.textShadow='0 0 0 transparent'; el.style.webkitTextStroke='3px #000'; }
+  if(stylePilih=='kotak'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(0,0,0,.75)'; el.style.padding='10px 14px'; el.style.borderRadius='10px'; }
+  if(stylePilih=='neon'){ el.style.textShadow='0 0 10px '+WARNA_MAP[warnaPilih]+', 0 0 22px '+WARNA_MAP[warnaPilih]; el.style.webkitTextStroke='0px'; }
+  if(stylePilih=='kuning'){ el.style.textShadow='none'; el.style.webkitTextStroke='0px'; el.style.background='rgba(250,204,21,.9)'; el.style.color='#000'; el.style.padding='4px 10px'; el.style.borderRadius='6px'; }
+}
 function pilihFont(k){ fontPilih=k; renderFontGrid(); updatePreview(); }
 function pilihStyle(s){ stylePilih=s; renderGaya(); updatePreview(); }
 function pilihWarna(w){ warnaPilih=w; document.querySelectorAll('.colorDot').forEach(e=>e.classList.remove('active')); document.getElementById('color-'+w).classList.add('active'); updatePreview(); }
@@ -428,6 +451,9 @@ async function downloadVideo(){
     if(wm){ ctx.fillStyle='#ddd'; ctx.font='700 20px "Archivo Black", sans-serif'; ctx.textAlign='center'; ctx.fillText(wm,360,50); }
     let f=FONT_MAP[fontPilih];
     let size=UKURAN_MAP[ukuranPilih].canvas;
+    if(kata.length>350) size=36;
+    else if(kata.length>280) size=42;
+    else if(kata.length>220) size=46;
     ctx.fillStyle=WARNA_MAP[warnaPilih];
     ctx.font=f.canvas+' '+size+'px '+f.css;
     ctx.textAlign='center'; ctx.textBaseline='middle';
