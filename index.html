@@ -148,7 +148,7 @@ function getWatermarkDisplay(){ if(!watermarkText || !watermarkText.trim()) retu
 function updateWatermark(){ let v=document.getElementById('watermarkInput').value.trim(); watermarkText=v; localStorage.setItem('sadquoteai_watermark', v); let el=document.getElementById('previewWatermark'); if(!v){ el.innerText=''; el.style.display='none'; } else { el.innerText=getWatermarkDisplay(); el.style.display='block'; } }
 function loadWatermark(){ let saved=localStorage.getItem('sadquoteai_watermark'); if(saved==='SADQUOTE AI' || saved==='SadQuote AI' || saved==='SADQUOTEAI'){ saved=''; localStorage.setItem('sadquoteai_watermark',''); } if(saved!==null){ watermarkText=saved; document.getElementById('watermarkInput').value=saved; } else { watermarkText=''; document.getElementById('watermarkInput').value=''; } updateWatermark(); }
 const AI_LIST=[
-{id:'gemini', emoji:'✨', nama:'Gemini', subID:'Google • Gratis', subEN:'Google • Free', descID:'Gratis, paling gampang, daftar di aistudio.google.com', descEN:'Free, easiest, sign up at aistudio.google.com', link:'https://aistudio.google.com/apikey', keyPrefix:'AIza', models:['gemini-2.5-flash','gemini-1.5-flash','gemini-2.0-flash']},
+{id:'gemini', emoji:'✨', nama:'Gemini', subID:'Google • Gratis', subEN:'Google • Free', descID:'Gratis, paling gampang, daftar di aistudio.google.com', descEN:'Free, easiest, sign up at aistudio.google.com', link:'https://aistudio.google.com/apikey', keyPrefix:'AIza', models:['gemini-3.8-flash','gemini-2.5-flash','gemini-3-flash-preview']},
 {id:'openai', emoji:'🤖', nama:'ChatGPT', subID:'OpenAI • Bayar', subEN:'OpenAI • Paid', descID:'Paling pintar, tapi bayar, $5 udah bisa buat 1000 video', descEN:'Smartest, paid, $5 can make 1000 videos', link:'https://platform.openai.com/api-keys', keyPrefix:'sk-', models:['gpt-4o-mini','gpt-4o','gpt-3.5-turbo']},
 {id:'claude', emoji:'🧠', nama:'Claude', subID:'Anthropic', subEN:'Anthropic', descID:'Paling puitis, kata-kata nya paling galau & dalam', descEN:'Most poetic, deepest sad quotes', link:'https://console.anthropic.com/', keyPrefix:'sk-ant-', models:['claude-3-5-sonnet-20241022','claude-3-haiku-20240307']},
 {id:'groq', emoji:'⚡', nama:'Groq', subID:'GRATIS • Cepet', subEN:'FREE • Fast', descID:'GRATIS & PALING CEPET! 1 detik langsung jadi! Wajib coba!', descEN:'FREE & FASTEST! 1 sec to generate! Must try!', link:'https://console.groq.com/keys', keyPrefix:'gsk_', models:['llama-3.3-70b-versatile','llama-3.1-8b-instant','mixtral-8x7b-32768']},
@@ -274,7 +274,63 @@ function fixKata(teks){ if(!teks) return ''; let s=String(teks); s=s.replace(/\\
 function kataValid(kata){ if(!kata) return false; if(kata.trim()==='.......') return false; let s=kata.trim(); if(s.length<10) return false; let huruf=s.replace(/[^a-zA-Z\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0e00-\u0e7f\u00c0-\u024f\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff]/g,''); if(huruf.length<10) return false; return true; }
 function updateLockUI(){ let k=getApiKey(); let lock=document.getElementById('apiLock'); if(k){ lock.innerText=(uiLang==='en'?'Saved • ':'Tersimpan • ')+k.slice(0,6)+'...'+k.slice(-4); lock.className='lock'; } else { lock.innerText= uiLang==='en'?'Not saved':'Belum tersimpan'; lock.className='lock no'; } }
 function autoSaveApiKey(){ let input=document.getElementById('apiKeyInput'); let k=input.value.trim().replace(/\s+/g,''); if(k!==input.value.trim()) input.value=k; let status=document.getElementById('apiStatus'); if(!k){ localStorage.removeItem(keyNameForAI(aiPilih)); status.innerText=T('belumKey'); updateLockUI(); return; } let aiTerdeteksi=deteksiAIDariKey(k); if(aiTerdeteksi && aiTerdeteksi!==aiPilih){ aiPilih=aiTerdeteksi; localStorage.setItem('sadquoteai_ai_pilih', aiPilih); renderAI(); let ai=getAIById(aiPilih); document.getElementById('txt-apiKeyLabel').innerText='API KEY '+ai.nama.toUpperCase(); if(uiLang==='en') status.innerText='✨ Auto-detected: This is '+ai.emoji+' '+ai.nama+' API Key! Switched to '+ai.nama+' automatically!'; else status.innerText='✨ Ke-detect otomatis: Ini API Key '+ai.emoji+' '+ai.nama+'! Langsung pindah ke '+ai.nama+' otomatis!'; let grid=document.getElementById('aiGrid'); grid.style.outline='2px solid #4ade80'; grid.style.borderRadius='12px'; setTimeout(()=>{ grid.style.outline='none'; },1500); let info=document.getElementById('aiProviderInfo'); if(uiLang==='en') info.innerText=ai.emoji+' '+ai.nama+' - '+ai.descEN; else info.innerText=ai.emoji+' '+ai.nama+' - '+ai.descID; document.getElementById('aiLinkInfo').innerText=(uiLang==='en'?'🔗 Get FREE API Key for ':'🔗 Klik di sini buat dapetin API Key GRATIS untuk ')+ai.nama+' →'; } localStorage.setItem(keyNameForAI(aiPilih),k); if(!aiTerdeteksi || aiTerdeteksi===aiPilih){ if(!status.innerText.includes('Auto-detected') && !status.innerText.includes('Ke-detect')){ status.innerText=T('tersimpan'); } } updateLockUI(); }
-async function callAI(prompt, key){ let ai=getAIById(aiPilih); if(aiPilih==='gemini'){ let lastErr=''; for(let model of ai.models){ try{ let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:800}})}); let data=await res.json(); if(data.error) throw new Error(data.error.message); return {teks:data.candidates[0].content.parts[0].text, model:model}; }catch(e){ lastErr=e.message; continue; } } throw new Error(lastErr); } if(['openai','groq','deepseek','mistral','together'].includes(aiPilih)){ let baseUrl='https://api.openai.com/v1/chat/completions'; if(aiPilih==='groq') baseUrl='https://api.groq.com/openai/v1/chat/completions'; if(aiPilih==='deepseek') baseUrl='https://api.deepseek.com/v1/chat/completions'; if(aiPilih==='mistral') baseUrl='https://api.mistral.ai/v1/chat/completions'; if(aiPilih==='together') baseUrl='https://api.together.xyz/v1/chat/completions'; let lastErr=''; for(let model of ai.models){ try{ let res=await fetch(baseUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:800})}); let data=await res.json(); if(data.error) throw new Error(data.error.message || JSON.stringify(data.error)); return {teks:data.choices[0].message.content, model:model}; }catch(e){ lastErr=e.message; continue; } } throw new Error(lastErr); } if(aiPilih==='claude'){ let lastErr=''; for(let model of ai.models){ try{ let res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:800,messages:[{role:'user',content:prompt}]})}); let data=await res.json(); if(data.error) throw new Error(data.error.message); return {teks:data.content[0].text, model:model}; }catch(e){ lastErr=e.message; continue; } } throw new Error(lastErr); } if(aiPilih==='cohere'){ let lastErr=''; for(let model of ai.models){ try{ let res=await fetch('https://api.cohere.com/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,message:prompt,temperature:0.9,max_tokens:800})}); let data=await res.json(); if(data.error) throw new Error(data.error.message); return {teks:data.text, model:model}; }catch(e){ lastErr=e.message; continue; } } throw new Error(lastErr); } throw new Error('AI belum didukung'); }
+async function callAI(prompt, key){
+  let ai=getAIById(aiPilih);
+  if(aiPilih==='gemini'){
+    let lastErr='';
+    for(let model of ai.models){
+      try{
+        let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:800}})});
+        let data=await res.json();
+        if(data.error) throw new Error(data.error.message);
+        return {teks:data.candidates[0].content.parts[0].text, model:model};
+      }catch(e){ lastErr=e.message; continue; }
+    }
+    throw new Error(lastErr);
+  }
+  if(['openai','groq','deepseek','mistral','together'].includes(aiPilih)){
+    let baseUrl='https://api.openai.com/v1/chat/completions';
+    if(aiPilih==='groq') baseUrl='https://api.groq.com/openai/v1/chat/completions';
+    if(aiPilih==='deepseek') baseUrl='https://api.deepseek.com/v1/chat/completions';
+    if(aiPilih==='mistral') baseUrl='https://api.mistral.ai/v1/chat/completions';
+    if(aiPilih==='together') baseUrl='https://api.together.xyz/v1/chat/completions';
+    let lastErr='';
+    for(let model of ai.models){
+      try{
+        let res=await fetch(baseUrl,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'user',content:prompt}],temperature:0.9,max_tokens:800})});
+        let data=await res.json();
+        if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+        return {teks:data.choices[0].message.content, model:model};
+      }catch(e){ lastErr=e.message; continue; }
+    }
+    throw new Error(lastErr);
+  }
+  if(aiPilih==='claude'){
+    let lastErr='';
+    for(let model of ai.models){
+      try{
+        let res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:model,max_tokens:800,messages:[{role:'user',content:prompt}]})});
+        let data=await res.json();
+        if(data.error) throw new Error(data.error.message);
+        return {teks:data.content[0].text, model:model};
+      }catch(e){ lastErr=e.message; continue; }
+    }
+    throw new Error(lastErr);
+  }
+  if(aiPilih==='cohere'){
+    let lastErr='';
+    for(let model of ai.models){
+      try{
+        let res=await fetch('https://api.cohere.com/v1/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,message:prompt,temperature:0.9,max_tokens:800})});
+        let data=await res.json();
+        if(data.error) throw new Error(data.error.message);
+        return {teks:data.text, model:model};
+      }catch(e){ lastErr=e.message; continue; }
+    }
+    throw new Error(lastErr);
+  }
+  throw new Error('AI belum didukung');
+}
 async function tesApiKey(){ let k=document.getElementById('apiKeyInput').value.trim(); if(!k){ alert(uiLang==='en'?'Paste API Key first.':'Paste API Key dulu.'); return; } document.getElementById('apiStatus').innerText= uiLang==='en'?'Testing...':'Mengetes...'; try{ let h=await callAI('Halo, jawab OK saja',k); document.getElementById('apiStatus').innerText=(uiLang==='en'?'Success. Model: ':'Berhasil. Model: ')+h.model; localStorage.setItem(keyNameForAI(aiPilih),k); updateLockUI(); }catch(e){ document.getElementById('apiStatus').innerText=(uiLang==='en'?'Failed: ':'Gagal: ')+e.message; } }
 function toggleLihatKey(){ lihatKey=!lihatKey; document.getElementById('apiKeyInput').type=lihatKey?'text':'password'; document.getElementById('btnLihat').innerText=lihatKey?T('sembunyikan'):T('lihat'); }
 function hapusApiKey(){ if(!confirm(uiLang==='en'?'Delete API Key?':'Hapus API Key?')) return; localStorage.removeItem(keyNameForAI(aiPilih)); document.getElementById('apiKeyInput').value=''; updateLockUI(); }
@@ -299,12 +355,86 @@ function pilihStyle(s){ stylePilih=s; renderGaya(); updatePreview(); }
 function pilihWarna(w){ warnaPilih=w; document.querySelectorAll('.colorDot').forEach(e=>e.classList.remove('active')); document.getElementById('color-'+w).classList.add('active'); updatePreview(); }
 function pilihDurasi(d){ durasiPilih=d; renderDurasi(); }
 function tampilkanHasil(hasil,judulLagu){ let negara=hasil.negaraDipake || negaraFinal(judulLagu); let kata=fixKata(hasil.kata); if(!kataValid(kata)){ let fb=fallbackTiruan(judulLagu,negara); kata=fb.kata; hasil.judul=fb.judul; hasil.ajak=fb.ajak; } let judul=fixKata(hasil.judul); let ajak=fixKata(hasil.ajak||'komen kalo lo ngerasain ini'); let hashtag=judulLagu.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,'').slice(0,20)||'galau'; let caption=kata.replace(/\n/g,' ')+' '+ajak+'\n\n'+negara.hashtag+' #'+hashtag; let wm=getWatermarkDisplay(); if(wm){ caption+=' '+wm; } document.getElementById('kataTeks').innerText=kata; document.getElementById('titleBox').innerText=judul; document.getElementById('captionBox').innerText=caption; let videoKey=hasil.video||'laut'; let bgId=VIDEO_MAP[videoKey]||'laut1'; pilihBackground(bgId); updatePreview(); }
-async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert(T('alertLagu')); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText= uiLang==='en'?'No API Key for '+getAIById(aiPilih).nama+'. Paste above first.':'Belum ada API Key untuk '+getAIById(aiPilih).nama+'. Paste di atas dulu.'; let negara=negaraFinal(inp); let hasil=fallbackTiruan(inp, negara); hasil.negaraDipake=negara; tampilkanHasil(hasil,inp); return; } let negara=negaraFinal(inp); info.innerText=(uiLang==='en'?'Making quote with ':'Membuat kata pake ')+getAIById(aiPilih).emoji+' '+getAIById(aiPilih).nama+' • '+(uiLang==='en'?'Country: ':'Negara: ')+negara.flag+' '+namaNegara(negara)+' ('+negara.promptLang+')'; document.getElementById('kataTeks').innerText=T('membuatKata'); let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText=(uiLang==='en'?'Failed: ':'Gagal: ')+(hasil?hasil.error:'Gagal'); let fb=fallbackTiruan(inp,negara); fb.negaraDipake=negara; tampilkanHasil(fb,inp); return; } info.innerText=(uiLang==='en'?'Done with ':'Selesai pake ')+hasil.aiDipake.emoji+' '+hasil.aiDipake.nama+' • '+(uiLang==='en'?'Country: ':'Negara: ')+hasil.negaraDipake.flag+' '+namaNegara(hasil.negaraDipake)+' | '+(uiLang==='en'?'Model: ':'Model: ')+(hasil.modelDipake||'-'); tampilkanHasil(hasil,inp); }
+async function isiAI(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert(T('alertLagu')); return; } let key=getApiKey(); let info=document.getElementById('aiInfo'); if(!key){ info.innerText= uiLang==='en'?'No API Key for '+getAIById(aiPilih).nama+'. Paste above first.':'Belum ada API Key untuk '+getAIById(aiPilih).nama+'. Paste di atas dulu.'; let negara=negaraFinal(inp); let hasil=fallbackTiruan(inp, negara); hasil.negaraDipake=negara; tampilkanHasil(hasil,inp); return; } let negara=negaraFinal(inp); info.innerText=(uiLang==='en'?'Making quote with ':'Membuat kata pake ')+getAIById(aiPilih).emoji+' '+getAIById(aiPilih).nama+' • '+(uiLang==='en'?'Country: ':'Negara: ')+negara.flag+' '+namaNegara(negara)+' ('+negara.promptLang+')'; document.getElementById('kataTeks').innerText=T('membuatKata'); let hasil=await panggilGeminiBeneran(inp); if(!hasil || hasil.error){ info.innerText=(uiLang==='en'?'Failed: ':'Gagal: ')+(hasil?hasil.error:'Gagal'); let fb=fallbackTiruan(inp,negara); fb.negaraDipake=negara; tampilkanHasil(fb,inp); return; } info.innerText=(uiLang==='en'?'Done with ':'Selesai pake ')+hasil.aiDipake.emoji+' '+hasil.aiDipake.nama+' • '+(uiLang==='en'?'Country: ':'Negara: ')+hasil.negaraDipake.flag+' '+namaNegara(hasil.negaraDipake)+' | '+(uiLang==='en'?'Model: ':'Model: ')+(hasil.modelDipake||''); tampilkanHasil(hasil,inp); }
 async function acakKata(){ await isiAI(); }
-function copyCaption(){ navigator.clipboard.writeText(document.getElementById('captionBox').innerText).then(()=>alert(T('tersalinDesc'))); }
-function copyJudul(){ navigator.clipboard.writeText(document.getElementById('titleBox').innerText).then(()=>alert(T('tersalinJudul'))); }
-async function downloadVideo(){ let inp=document.getElementById('inputLagu').value.trim(); if(!inp){ alert(T('alertLagu')); return; } let kataCheck=fixKata(document.getElementById('kataTeks').innerText); if(!kataValid(kataCheck)){ alert(T('alertKataJelek')); return; } let status=document.getElementById('downloadStatus'); let bar=document.getElementById('progressBar'); let fill=document.getElementById('progressFill'); status.innerText=T('membuatVideo')+durasiPilih+' '+(uiLang==='en'?'seconds...':'detik...'); bar.style.display='block'; try{ await document.fonts.ready; }catch(e){} let canvas=document.getElementById('recordCanvas'); let ctx=canvas.getContext('2d'); let video=document.getElementById('bgVideo'); let kata=fixKata(document.getElementById('kataTeks').innerText); let bg=BG_LIST.find(b=>b.id==bgPilih); if(bg && bg.isVideo){ video.muted=true; try{ video.currentTime=0; await video.play(); }catch(e){} } await new Promise(r=>setTimeout(r,800)); let stream=canvas.captureStream(30); let chunks=[]; let mime='video/webm'; let ext='mp4'; let mimeList=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm']; for(let m of mimeList){ if(MediaRecorder.isTypeSupported(m)){ mime=m; break; } } let recorder; try{ recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }catch(e){ recorder=new MediaRecorder(stream); } recorder.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); }; recorder.onstop=()=>{ let blob=new Blob(chunks,{type:mime}); let url=URL.createObjectURL(blob); let a=document.createElement('a'); let nama='sadquoteai-'+inp.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+durasiPilih+'detik.'+ext; a.href=url; a.download=nama; document.body.appendChild(a); a.click(); a.remove(); status.innerText=T('videoTerdownload'); bar.style.display='none'; }; recorder.start(); let start=Date.now(); let durasi=durasiPilih*1000; function gambar(){ let elapsed=Date.now()-start; let p=Math.min(100,Math.floor(elapsed/durasi*100)); fill.style.width=p+'%'; let bgOk=false; if(bg && bg.isVideo){ try{ if(video.videoWidth>0 && video.readyState>=2){ let vw=video.videoWidth, vh=video.videoHeight; let cr=720/1280, vr=vw/vh; let sw,sh,sx,sy; if(vr>cr){ sh=vh; sw=vh*cr; sx=(vw-sw)/2; sy=0; } else { sw=vw; sh=vw/cr; sx=0; sy=(vh-sh)/2; } ctx.drawImage(video,sx,sy,sw,sh,0,0,720,1280); bgOk=true; } }catch(e){} } if(!bgOk){ let previewImg=document.getElementById('bgImg'); if(previewImg.complete && previewImg.naturalWidth>0){ let iw=previewImg.naturalWidth, ih=previewImg.naturalHeight; let cr=720/1280; let baseW=iw, baseH=iw/cr; if(baseH>ih){ baseH=ih; baseW=ih*cr; } ctx.drawImage(previewImg,(iw-baseW)/2,(ih-baseH)/2,baseW,baseH,0,0,720,1280); bgOk=true; } } if(!bgOk){ let g=ctx.createLinearGradient(0,0,0,1280); g.addColorStop(0,'#1a1a2e'); g.addColorStop(0.5,'#16213e'); g.addColorStop(1,'#0f3460'); ctx.fillStyle=g; ctx.fillRect(0,0,720,1280); } let grad=ctx.createLinearGradient(0,0,0,1280); grad.addColorStop(0,'rgba(0,0,0,0.15)'); grad.addColorStop(1,'rgba(0,0,0,0.55)'); ctx.fillStyle=grad; ctx.fillRect(0,0,720,1280); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.font='600 20px Arial'; ctx.textAlign='center'; let wm=getWatermarkDisplay(); if(wm){ ctx.fillText(wm,360,45); } let f=FONT_MAP[fontPilih]; let drawText=f.upper?kata.toUpperCase():kata; let baseCanvas=UKURAN_MAP[ukuranPilih].canvas; let fsize=baseCanvas; let lines=[]; for(let trySize=fsize; trySize>=24; trySize-=2){ ctx.font=f.canvas+' '+trySize+'px '+f.css; lines=wrapAllLines(ctx,drawText,640); let maxW=0; lines.forEach(l=>{ maxW=Math.max(maxW,ctx.measureText(l).width); }); if(maxW<=640 && lines.length<=10){ fsize=trySize; break; } fsize=trySize; } ctx.font=f.canvas+' '+fsize+'px '+f.css; ctx.textAlign='center'; ctx.textBaseline='middle'; let lineH=fsize+10; if(lines.length>=8) lineH=fsize+6; let totalH=lines.length*lineH; let startY=640-totalH/2; if(stylePilih=='kotak'||stylePilih=='kuning'){ let maxW=0; lines.forEach(l=>{ maxW=Math.max(maxW,ctx.measureText(l).width); }); ctx.fillStyle=stylePilih=='kotak'?'rgba(0,0,0,0.75)':'rgba(250,204,21,0.92)'; ctx.fillRect(360-maxW/2-16,startY-20,maxW+32,totalH+20); } lines.forEach((line,i)=>{ let y=startY+i*lineH+fsize/2; ctx.lineWidth=stylePilih=='stroke'?8:stylePilih=='outline'?4:0; ctx.strokeStyle=stylePilih=='stroke'?'#000':stylePilih=='outline'?'#fff':'transparent'; ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=stylePilih=='neon'?22:12; if(stylePilih=='neon') ctx.shadowColor=WARNA_MAP[warnaPilih]; ctx.fillStyle=stylePilih=='kuning'?'#000':WARNA_MAP[warnaPilih]; if(ctx.lineWidth>0) ctx.strokeText(line,360,y); ctx.fillText(line,360,y); }); ctx.shadowBlur=0; if(elapsed<durasi){ requestAnimationFrame(gambar); } else { recorder.stop(); } } gambar(); }
-loadApiKeyAuto(); loadWatermark(); renderAI(); renderBgGrid(); renderFontGrid(); renderGaya(); renderDurasi(); renderNegaraCepat(); updatePreview(); setUILang(uiLang); pilihAI(aiPilih); pilihBackground('laut1');
+function copyJudul(){ let t=document.getElementById('titleBox').innerText; if(!t || t==='—'){ alert(T('alertKataJelek')); return; } navigator.clipboard.writeText(t).then(()=>{ document.getElementById('downloadStatus').innerText=T('tersalinJudul'); }); }
+function copyCaption(){ let t=document.getElementById('captionBox').innerText; if(!t || t==='—'){ alert(T('alertKataJelek')); return; } navigator.clipboard.writeText(t).then(()=>{ document.getElementById('downloadStatus').innerText=T('tersalinDesc'); }); }
+async function downloadVideo(){
+  let kata=document.getElementById('kataTeks').innerText;
+  if(!kataValid(kata)){ alert(T('alertKataJelek')); return; }
+  let status=document.getElementById('downloadStatus');
+  let bar=document.getElementById('progressBar');
+  let fill=document.getElementById('progressFill');
+  status.innerText=T('membuatVideo')+durasiPilih+' '+T('detik')+'...';
+  bar.style.display='block';
+  let canvas=document.getElementById('recordCanvas');
+  let ctx=canvas.getContext('2d');
+  let bg=BG_LIST.find(b=>b.id==bgPilih) || BG_LIST[0];
+  let img=new Image(); img.crossOrigin='anonymous';
+  img.src=bg.url||bg.img;
+  try{ await img.decode(); }catch(e){}
+  let stream=canvas.captureStream(30);
+  let rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});
+  let chunks=[];
+  rec.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); };
+  rec.onstop=()=>{
+    let blob=new Blob(chunks,{type:'video/webm'});
+    let url=URL.createObjectURL(blob);
+    let a=document.createElement('a'); a.href=url; a.download='sadquote-'+Date.now()+'.webm'; a.click();
+    status.innerText=T('videoTerdownload');
+    bar.style.display='none';
+  };
+  rec.start();
+  let start=Date.now();
+  let durMs=durasiPilih*1000;
+  function draw(){
+    let now=Date.now()-start;
+    let p=Math.min(100, now/durMs*100);
+    fill.style.width=p+'%';
+    // bg
+    try{
+      let iw=img.naturalWidth||720, ih=img.naturalHeight||1280;
+      let scale=Math.max(720/iw,1280/ih);
+      let w=iw*scale, h=ih*scale;
+      ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);
+    }catch(e){ ctx.fillStyle='#111'; ctx.fillRect(0,0,720,1280); }
+    ctx.fillStyle='rgba(0,0,0,0.35)'; ctx.fillRect(0,0,720,1280);
+    // watermark
+    let wm=getWatermarkDisplay();
+    if(wm){ ctx.fillStyle='#ddd'; ctx.font='700 20px "Archivo Black", sans-serif'; ctx.textAlign='center'; ctx.fillText(wm,360,50); }
+    // text
+    let f=FONT_MAP[fontPilih];
+    let size=UKURAN_MAP[ukuranPilih].canvas;
+    ctx.fillStyle=WARNA_MAP[warnaPilih];
+    ctx.font=f.canvas+' '+size+'px '+f.css;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=12;
+    let displayKata = f.upper ? kata.toUpperCase() : kata;
+    let lines=wrapAllLines(ctx, displayKata, 620);
+    let lineH=size*1.35;
+    let startY=640 - (lines.length*lineH)/2;
+    lines.forEach((line,i)=>{
+      if(stylePilih==='kotak'){ ctx.fillStyle='rgba(0,0,0,0.75)'; let tw=ctx.measureText(line).width; ctx.fillRect(360-tw/2-14, startY+i*lineH-lineH/2, tw+28, lineH); ctx.fillStyle=WARNA_MAP[warnaPilih]; }
+      if(stylePilih==='kuning'){ ctx.fillStyle='rgba(250,204,21,0.95)'; let tw=ctx.measureText(line).width; ctx.fillRect(360-tw/2-10, startY+i*lineH-lineH/2, tw+20, lineH); ctx.fillStyle='#000'; }
+      ctx.fillText(line,360,startY+i*lineH);
+      ctx.fillStyle=WARNA_MAP[warnaPilih];
+    });
+    if(now<durMs){ requestAnimationFrame(draw); } else { rec.stop(); }
+  }
+  draw();
+}
+loadApiKeyAuto();
+loadWatermark();
+renderAI();
+renderNegaraCepat();
+renderBgGrid();
+renderFontGrid();
+renderGaya();
+renderDurasi();
+pilihAI(aiPilih);
+updateNegaraTerpilih();
+pilihBackground('laut1');
+updatePreview();
 </script>
 </body>
 </html>
