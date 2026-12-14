@@ -383,7 +383,6 @@ function updatePreview(){
   let kata=el.innerText||'';
   let lineCount=kata.split('\n').length;
   let charCount=kata.length;
-  // AUTO-SHRINK BARU - biar kata panjang ga kepotong
   if(charCount>350) baseSize=16;
   else if(charCount>280) baseSize=Math.min(baseSize,18);
   else if(charCount>220) baseSize=Math.min(baseSize,20);
@@ -423,14 +422,19 @@ async function downloadVideo(){
   img.src=bg.url||bg.img;
   try{ await img.decode(); }catch(e){}
   let stream=canvas.captureStream(30);
-  let rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});
+  // FIX MP4 - Pilih MP4 duluan biar bisa dibuka TikTok / Galeri, fallback ke WEBM kalo HP jadul
+  let mimePilih='';
+  let cobaMime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=h264','video/webm'];
+  for(let m of cobaMime){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)){ mimePilih=m; break; } }
+  let isMp4 = mimePilih.includes('mp4');
+  let rec = mimePilih ? new MediaRecorder(stream,{mimeType:mimePilih, videoBitsPerSecond:5000000}) : new MediaRecorder(stream);
   let chunks=[];
   rec.ondataavailable=e=>{ if(e.data.size>0) chunks.push(e.data); };
   rec.onstop=()=>{
-    let blob=new Blob(chunks,{type:'video/webm'});
+    let blob=new Blob(chunks,{type: isMp4 ? 'video/mp4' : 'video/webm'});
     let url=URL.createObjectURL(blob);
-    let a=document.createElement('a'); a.href=url; a.download='sadquote-'+Date.now()+'.webm'; a.click();
-    status.innerText=T('videoTerdownload');
+    let a=document.createElement('a'); a.href=url; a.download='sadquote-'+Date.now()+(isMp4 ? '.mp4' : '.webm'); a.click();
+    status.innerText=T('videoTerdownload') + (isMp4 ? ' (.mp4)' : ' (.webm)');
     bar.style.display='none';
   };
   rec.start();
