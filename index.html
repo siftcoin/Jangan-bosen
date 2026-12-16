@@ -489,5 +489,146 @@ updateNegaraTerpilih();
 pilihBackground('laut1');
 updatePreview();
 </script>
+<script>
+/* TAMBALAN SadQuote AI: tempel tepat sebelum </body> */
+
+// Model Claude yang lama sudah pensiun
+getAIById('claude').models = ['claude-sonnet-5-5','claude-haiku-5-5'];
+
+// Semua aksara (Hindi, Yunani, Khmer, dll) dianggap valid
+function kataValid(k){ return !!k && (k.match(/[\p{L}\p{M}]/gu)||[]).length >= 10; }
+
+// Video upload sekarang benar-benar tampil
+function pilihBackground(id){
+  const bg = BG_LIST.find(b => b.id === id); if(!bg) return;
+  bgPilih = id; bgIsVideo = !!bg.isVideo;
+  bgVideoEl.style.display = bgIsVideo ? 'block' : 'none';
+  bgImgEl.style.display = bgIsVideo ? 'none' : 'block';
+  bgImgEl.classList.toggle('kenburns', !bgIsVideo);
+  if(bgIsVideo){ bgVideoEl.src = bg.url; bgVideoEl.play().catch(()=>{}); }
+  else { bgVideoEl.pause(); bgVideoEl.removeAttribute('src'); bgImgEl.src = bg.url || bg.img; }
+  document.querySelectorAll('.bgItem').forEach((e,i)=> e.classList.toggle('active', BG_LIST[i].id === id));
+}
+
+// Teks tanpa spasi (Jepang, China, Thai) tidak keluar layar
+function wrapText(ctx, text, max){
+  const seg = s => window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), x=>x.segment) : Array.from(s);
+  const lines = []; let cur = '';
+  for(const w of text.split(' ')){
+    const test = cur ? cur+' '+w : w;
+    if(ctx.measureText(test).width <= max){ cur = test; continue; }
+    if(cur) lines.push(cur);
+    cur = '';
+    for(const c of seg(w)){
+      if(cur && ctx.measureText(cur+c).width > max){ lines.push(cur); cur = c; } else cur += c;
+    }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+// Download: video ikut terekam, gaya teks sama seperti preview, teks panjang mengecil
+let sedangRekam = false;
+async function downloadVideo(){
+  if(sedangRekam) return;
+  const kata = document.getElementById('kataTeks').innerText;
+  if(!kataValid(kata)){ alert(T('alertKataJelek')); return; }
+  const status = document.getElementById('downloadStatus');
+  if(!window.MediaRecorder){ status.innerText = 'Browser ini tidak bisa merekam video. Coba Chrome/Safari terbaru.'; return; }
+  const bar = document.getElementById('progressBar'), fill = document.getElementById('progressFill');
+  const canvas = document.getElementById('recordCanvas'), ctx = canvas.getContext('2d');
+  const bg = BG_LIST.find(b => b.id === bgPilih) || BG_LIST[0];
+  const f = FONT_MAP[fontPilih], teks = f.upper ? kata.toUpperCase() : kata;
+  sedangRekam = true;
+  try{
+    let src;
+    if(bg.isVideo){ src = bgVideoEl; src.currentTime = 0; await src.play(); }
+    else { src = new Image(); src.crossOrigin = 'anonymous'; src.src = bg.url || bg.img; await src.decode(); }
+    let size = UKURAN_MAP[ukuranPilih].canvas, lines;
+    const setFont = () => ctx.font = f.canvas+' '+size+'px '+f.css;
+    try{ setFont(); await document.fonts.load(ctx.font, teks); }catch(e){}
+    for(;;){ setFont(); lines = wrapAllLines(ctx, teks, 620); if(lines.length*size*1.35 <= 1050 || size <= 24) break; size -= 2; }
+    const mime = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(canvas.captureStream(30), mime ? {mimeType:mime, videoBitsPerSecond:5000000} : {});
+    const chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => {
+      const ext = (rec.mimeType || mime || '').includes('mp4') ? 'mp4' : 'webm';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, {type:'video/'+ext}));
+      a.download = 'sadquote-'+Date.now()+'.'+ext; a.click();
+      status.innerText = T('videoTerdownload')+' (.'+ext+')';
+      bar.style.display = 'none'; sedangRekam = false;
+    };
+    const dur = durasiPilih*1000; let start;
+    status.innerText = T('membuatVideo')+durasiPilih+' '+T('detik')+'...';
+    bar.style.display = 'block';
+    function draw(){
+      const now = Date.now()-start, p = Math.min(1, now/dur);
+      fill.style.width = p*100+'%';
+      const iw = src.videoWidth || src.naturalWidth || 720, ih = src.videoHeight || src.naturalHeight || 1280;
+      const s = Math.max(720/iw, 1280/ih) * (bg.isVideo ? 1 : 1+0.15*p);
+      ctx.shadowBlur = 0;
+      ctx.drawImage(src, (720-iw*s)/2, (1280-ih*s)/2, iw*s, ih*s);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0,0,720,1280);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ddd'; ctx.font = '700 22px "Archivo Black", sans-serif';
+      ctx.fillText(getWatermarkDisplay(), 360, 60);
+      setFont();
+      const warna = WARNA_MAP[warnaPilih], lh = size*1.35, y0 = 640-(lines.length-1)*lh/2;
+      lines.forEach((line,i) => {
+        const y = y0+i*lh, w = ctx.measureText(line).width;
+        ctx.shadowBlur = 0;
+        if(line && (stylePilih==='kotak' || stylePilih==='kuning')){
+          ctx.fillStyle = stylePilih==='kotak' ? 'rgba(0,0,0,.75)' : 'rgba(250,204,21,.95)';
+          ctx.fillRect(360-w/2-12, y-lh/2, w+24, lh+1);
+        }
+        if(stylePilih==='outline' || stylePilih==='stroke'){
+          ctx.lineJoin = 'round'; ctx.lineWidth = stylePilih==='stroke' ? 8 : 4;
+          ctx.strokeStyle = stylePilih==='stroke' ? '#000' : '#fff';
+          ctx.strokeText(line, 360, y);
+        }
+        if(stylePilih==='normal'){ ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 12; }
+        if(stylePilih==='neon'){ ctx.shadowColor = warna; ctx.shadowBlur = 25; }
+        ctx.fillStyle = stylePilih==='kuning' ? '#000' : warna;
+        ctx.fillText(line, 360, y);
+      });
+      if(p < 1) requestAnimationFrame(draw); else rec.stop();
+    }
+    start = Date.now(); draw(); rec.start();
+  }catch(e){
+    sedangRekam = false; bar.style.display = 'none';
+    status.innerText = 'Gagal membuat video: '+e.message;
+  }
+}
+
+// Daftar negara tertutup saat klik di luar
+document.addEventListener('click', e => {
+  if(!e.target.closest('#cariNegara, #negaraList')) document.getElementById('negaraList').style.display = 'none';
+});
+
+// Font Poppins belum dimuat
+document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap">');
+
+// Pilihan bahasa EN tersimpan sekarang diterapkan saat dibuka
+setUILang(uiLang);
+</script>
+<script>
+/* Upload tidak tertimpa saat Buat Kata */
+const pilihBg = pilihBackground, unggah = uploadBackground, tampil = tampilkanHasil;
+tampilkanHasil = (h,j) => { const lama = bgPilih; tampil(h,j); if(lama.startsWith('upload')) pilihBg(lama); };
+uploadBackground = e => { unggah(e); document.querySelector('.preview').scrollIntoView({behavior:'smooth'}); e.target.value=''; };
+bgImgEl.onerror = bgVideoEl.onerror = () => { if(bgPilih.startsWith('upload')) document.getElementById('uploadInfo').innerText = 'Format tidak didukung. Coba JPG, PNG, atau MP4 (H.264).'; };
+
+/* Kata mengikuti isi lagu */
+document.getElementById('inputLagu').insertAdjacentHTML('afterend','<input id="isiLagu" placeholder="Isi lagu (opsional): ditinggal nikah, masih sayang..." style="margin-top:8px">');
+const panggil = callAI;
+callAI = (prompt,key) => {
+  const isi = document.getElementById('isiLagu').value.trim();
+  if(isi && prompt.includes('for the song')) prompt += ' The song is about (from the user): "'+isi+'". The quote MUST follow this story. Do not copy lyrics.';
+  return panggil(prompt,key);
+};
+getAIById('gemini').models.unshift('gemini-flash-latest');
+</script>
 </body>
 </html>
