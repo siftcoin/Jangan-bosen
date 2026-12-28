@@ -669,5 +669,83 @@ document.querySelectorAll('#alatTeks button').forEach((b,i)=> b.onclick = () => 
 });
 updatePreview();
 </script>
+<script>
+/* OpenRouter: daftar model diambil langsung dari server, key disimpan di HP */
+AI_LIST.push({id:'openrouter', emoji:'🚀', nama:'OpenRouter', subID:'Banyak model', subEN:'Many models', descID:'Satu key untuk ratusan model, termasuk yang gratis. Cukup paste sekali.', descEN:'One key for hundreds of models, including free ones. Paste once.', link:'https://openrouter.ai/settings/keys', keyPrefix:'sk-or-', models:[]});
+const deteksiLama = deteksiAIDariKey;
+deteksiAIDariKey = k => (k||'').trim().startsWith('sk-or-') ? 'openrouter' : deteksiLama(k);
+
+const modelOR = () => localStorage.getItem('sadquoteai_or_model') || 'openrouter/free';
+document.getElementById('aiProviderInfo').insertAdjacentHTML('beforebegin',
+ '<div id="kotakOR" style="display:none;margin-top:10px"><select id="modelOR" aria-label="Model OpenRouter" style="width:100%;padding:12px;border-radius:12px;background:#141414;color:#fff;border:1px solid #262626;font-size:14px"></select></div>');
+const selOR = document.getElementById('modelOR');
+function isiModel(daftar){
+  selOR.innerHTML = '';
+  const grup = (label, arr) => {
+    const g = document.createElement('optgroup'); g.label = label;
+    arr.forEach(m => g.appendChild(new Option(m.name, m.id)));
+    if(arr.length) selOR.appendChild(g);
+  };
+  grup('Otomatis', [{id:'openrouter/free',name:'Gratis (pilih otomatis)'},{id:'openrouter/auto',name:'Auto, terbaik (bayar)'}]);
+  const teks = daftar.filter(m => !m.id.startsWith('openrouter/') && (m.architecture?.output_modalities||['text']).includes('text')).sort((a,b) => b.created - a.created);
+  const gratis = m => +m.pricing?.prompt === 0 && +m.pricing?.completion === 0;
+  grup('Gratis, terbaru di atas', teks.filter(gratis));
+  grup('Bayar, terbaru di atas', teks.filter(m => !gratis(m)));
+  if(![...selOR.options].some(o => o.value === modelOR())) selOR.add(new Option(modelOR(), modelOR()));
+  selOR.value = modelOR();
+}
+selOR.onchange = () => localStorage.setItem('sadquoteai_or_model', selOR.value);
+let sudahAmbil = false;
+async function ambilModel(){
+  if(sudahAmbil) return; sudahAmbil = true;
+  try{
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    if(!r.ok) throw 0;
+    isiModel((await r.json()).data);
+  }catch(e){ sudahAmbil = false; }
+}
+isiModel([]);
+
+const pilihAILama = pilihAI;
+pilihAI = id => {
+  pilihAILama(id);
+  document.getElementById('kotakOR').style.display = id === 'openrouter' ? 'block' : 'none';
+  if(id === 'openrouter') ambilModel();
+};
+const autoSaveLama = autoSaveApiKey;
+autoSaveApiKey = () => {
+  autoSaveLama();
+  pilihORTampil();
+  navigator.storage?.persist?.();
+};
+function pilihORTampil(){
+  document.getElementById('kotakOR').style.display = aiPilih === 'openrouter' ? 'block' : 'none';
+  if(aiPilih === 'openrouter') ambilModel();
+}
+
+const callLama = callAI;
+callAI = async (prompt, key) => {
+  if(aiPilih !== 'openrouter') return callLama(prompt, key);
+  const isi = document.getElementById('isiLagu').value.trim();
+  if(isi && prompt.includes('for the song')) prompt += ' The song is about (from the user): "'+isi+'". The quote MUST follow this story. Do not copy lyrics.';
+  let galat = '';
+  for(const model of new Set([modelOR(), 'openrouter/free'])){
+    try{
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {method:'POST',
+        headers:{'Content-Type':'application/json', Authorization:'Bearer '+key, 'X-Title':'SadQuote AI'},
+        body:JSON.stringify({model, messages:[{role:'user',content:prompt}], temperature:0.9, max_tokens:2000})});
+      const d = await r.json();
+      if(d.error) throw new Error(d.error.message);
+      const teks = d.choices?.[0]?.message?.content;
+      if(!teks) throw new Error('Model tidak memberi jawaban, pilih model lain.');
+      return {teks, model:d.model || model};
+    }catch(e){ galat = e.message; }
+  }
+  throw new Error(galat);
+};
+
+renderAI();
+pilihAI(aiPilih);
+</script>
 </body>
 </html>
